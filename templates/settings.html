@@ -1,187 +1,680 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nexa Account Settings</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#160b2b">
+    <title>Account Settings | Nexa</title>
 
-<style>
-* { box-sizing: border-box; }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
-body {
-    margin: 0;
-    padding: 25px 15px;
-    background: #f5f2fa;
-    color: #292333;
-    font-family: Arial, sans-serif;
-}
+    <style>
+        :root {
+            --dark: #160b2b;
+            --purple: #7042dc;
+            --purple-dark: #5428b5;
+            --lavender: #f3effd;
+            --text: #292239;
+            --muted: #817b90;
+            --border: #eeeaf5;
+            --white: #fff;
+            --shadow: 0 12px 35px rgba(35, 17, 66, 0.06);
+        }
 
-.container {
-    max-width: 750px;
-    margin: auto;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 13px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 15px #00000008;
-}
+        body {
+            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: #faf9fc;
+            color: var(--text);
+        }
 
-h1, h2 { color: #642da0; }
+        a {
+            text-decoration: none;
+        }
 
-label {
-    display: block;
-    margin: 15px 0 7px;
-    font-weight: bold;
-}
+        /* Navigation */
 
-input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #ddd5e8;
-    border-radius: 7px;
-    font-size: 15px;
-}
+        .navbar {
+            min-height: 76px;
+            padding: 0 7%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            box-shadow: 0 3px 18px rgba(20, 10, 40, 0.04);
+        }
 
-button, .link {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 13px 20px;
-    background: #642da0;
-    color: white;
-    border: 0;
-    border-radius: 7px;
-    text-decoration: none;
-    font-weight: bold;
-    cursor: pointer;
-}
+        .logo {
+            color: var(--dark);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
 
-.link.secondary {
-    background: #eee7f5;
-    color: #642da0;
-}
+        .logo span {
+            color: var(--purple);
+        }
 
-.note {
-    color: #777;
-    line-height: 1.6;
-    font-size: 14px;
-}
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
 
-.flash {
-    padding: 13px;
-    margin-bottom: 12px;
-    background: #f3edfa;
-    border-radius: 7px;
-}
+        .nav-links a {
+            color: #625c70;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
 
-@media(max-width: 550px) {
-    .card { padding: 18px; }
-}
-</style>
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--purple);
+        }
+
+        /* Hero */
+
+        .hero {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(142, 100, 235, 0.3), transparent 35%),
+                linear-gradient(125deg, #160b2b, #302052 65%, #54328b);
+            color: white;
+            padding: 55px 7% 80px;
+        }
+
+        .hero-inner {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 15px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(38px, 5vw, 52px);
+            margin: 20px 0 12px;
+        }
+
+        .hero p {
+            max-width: 620px;
+            color: #e0d8eb;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* Main layout */
+
+        main {
+            max-width: 1050px;
+            padding: 0 22px 65px;
+            margin: -30px auto 0;
+            position: relative;
+        }
+
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .sidebar,
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            padding: 23px 17px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar-title {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 0 10px;
+            margin: 0 0 13px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 11px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #625c70;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: var(--lavender);
+            color: var(--purple);
+        }
+
+        .sidebar-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: #f7f5fa;
+            font-size: 14px;
+        }
+
+        .sidebar-link.active .sidebar-icon {
+            background: white;
+        }
+
+        .content {
+            min-width: 0;
+        }
+
+        .card {
+            padding: 27px;
+            margin-bottom: 20px;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 23px;
+        }
+
+        .heading-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--lavender);
+            color: var(--purple);
+            font-size: 19px;
+        }
+
+        .card-heading h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--dark);
+            font-size: 22px;
+            margin: 0 0 5px;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Flash messages */
+
+        .flash {
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: var(--lavender);
+            color: var(--purple-dark);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Forms */
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            color: #494157;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border: 1px solid #e7e2ef;
+            border-radius: 10px;
+            background: #fdfcff;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(112, 66, 220, 0.1);
+        }
+
+        .form-note {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 7px;
+        }
+
+        .primary-button,
+        .secondary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 21px;
+            border: 0;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .primary-button {
+            background: var(--purple);
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: var(--purple-dark);
+            transform: translateY(-1px);
+        }
+
+        .secondary-button {
+            background: var(--lavender);
+            color: var(--purple);
+        }
+
+        .secondary-button:hover {
+            background: #e8defb;
+        }
+
+        /* Membership */
+
+        .membership-card {
+            background:
+                radial-gradient(circle at 100% 0%, rgba(142, 100, 235, 0.24), transparent 45%),
+                linear-gradient(125deg, #160b2b, #39235e);
+            color: white;
+            border: none;
+        }
+
+        .membership-card .card-heading h2 {
+            color: white;
+        }
+
+        .membership-card .card-heading p {
+            color: #d8cde9;
+        }
+
+        .membership-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 30px;
+            padding: 9px 14px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .membership-status span {
+            width: 7px;
+            height: 7px;
+            background: #8ce1b2;
+            border-radius: 50%;
+        }
+
+        .membership-description {
+            color: #ded5eb;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 17px 0 0;
+        }
+
+        /* Footer */
+
+        footer {
+            background: var(--dark);
+            color: #c8bed8;
+            text-align: center;
+            padding: 28px 20px;
+            font-size: 12px;
+        }
+
+        footer strong {
+            color: white;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 750px) {
+            .navbar {
+                padding: 17px 5%;
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .nav-links {
+                gap: 18px;
+                flex-wrap: wrap;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .sidebar-link {
+                margin: 0;
+            }
+
+            .sidebar-title {
+                margin-bottom: 12px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .hero {
+                padding: 43px 6% 65px;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            main {
+                padding: 0 13px 45px;
+            }
+
+            .card {
+                padding: 21px 17px;
+            }
+
+            .primary-button,
+            .secondary-button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+<header class="navbar">
+    <a class="logo" href="{{ url_for('dashboard') }}">nexa<span>.</span></a>
 
-    <div class="card">
+    <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Home</a>
+        <a href="{{ url_for('discover') }}">Discover</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('settings') }}" class="active">Settings</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <span class="eyebrow">Your account, your control</span>
+
         <h1>Account Settings</h1>
-        <p class="note">
-            Manage your Nexa account information, password and privacy.
+
+        <p>
+            Manage your personal information, protect your account
+            and keep your Nexa experience up to date.
         </p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="flash">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
     </div>
+</section>
 
-    <div class="card">
-        <h2>Account Information</h2>
+<main>
 
-        <form method="POST">
-            <input type="hidden" name="action" value="update_account">
+    <div class="settings-layout">
 
-            <label>Full Name</label>
-            <input type="text" name="full_name"
-                   value="{{ user.full_name }}" required>
+        <aside class="sidebar">
+            <p class="sidebar-title">Account management</p>
 
-            <label>Email Address</label>
-            <input type="email" name="email"
-                   value="{{ user.email }}" required>
+            <div class="sidebar-menu">
+                <a class="sidebar-link active" href="#account">
+                    <span class="sidebar-icon">◈</span>
+                    Account Information
+                </a>
 
-            <label>Phone Number</label>
-            <input type="tel" name="phone"
-                   value="{{ user.phone }}" required>
+                <a class="sidebar-link" href="#password">
+                    <span class="sidebar-icon">◆</span>
+                    Change Password
+                </a>
 
-            <button type="submit">Save Account Information</button>
-        </form>
-    </div>
+                <a class="sidebar-link" href="#privacy">
+                    <span class="sidebar-icon">◇</span>
+                    Privacy Settings
+                </a>
 
-    <div class="card">
-        <h2>Change Password</h2>
+                <a class="sidebar-link" href="#membership">
+                    <span class="sidebar-icon">✦</span>
+                    Membership
+                </a>
+            </div>
+        </aside>
 
-        <form method="POST">
-            <input type="hidden" name="action" value="change_password">
+        <div class="content">
 
-            <label>Current Password</label>
-            <input type="password" name="current_password"
-                   autocomplete="current-password" required>
+            <section class="card">
+                <div class="card-heading">
+                    <div class="heading-icon">⚙</div>
+                    <div>
+                        <h2>Welcome to Settings</h2>
+                        <p>Manage your Nexa account from one place.</p>
+                    </div>
+                </div>
 
-            <label>New Password</label>
-            <input type="password" name="new_password"
-                   minlength="8" autocomplete="new-password" required>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+            </section>
 
-            <label>Confirm New Password</label>
-            <input type="password" name="confirm_password"
-                   minlength="8" autocomplete="new-password" required>
+            <section class="card" id="account">
+                <div class="card-heading">
+                    <div class="heading-icon">◈</div>
+                    <div>
+                        <h2>Account Information</h2>
+                        <p>Keep your personal account information accurate and up to date.</p>
+                    </div>
+                </div>
 
-            <button type="submit">Change Password</button>
-        </form>
-    </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="update_account">
 
-    <div class="card">
-        <h2>Privacy Settings</h2>
-        <p class="note">
-            Manage your profile visibility and control whether eligible
-            members can unlock your contact information.
-        </p>
+                    <div class="field">
+                        <label for="full_name">Full Name</label>
+                        <input
+                            id="full_name"
+                            type="text"
+                            name="full_name"
+                            value="{{ user.full_name }}"
+                            autocomplete="name"
+                            required>
+                    </div>
 
-        <a class="link secondary" href="{{ url_for('profile') }}">
-            Manage Profile and Privacy
-        </a>
-    </div>
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input
+                            id="email"
+                            type="email"
+                            name="email"
+                            value="{{ user.email }}"
+                            autocomplete="email"
+                            required>
+                    </div>
 
-    <div class="card">
-        <h2>Membership</h2>
+                    <div class="field">
+                        <label for="phone">Phone Number</label>
+                        <input
+                            id="phone"
+                            type="tel"
+                            name="phone"
+                            value="{{ user.phone }}"
+                            autocomplete="tel"
+                            required>
+                    </div>
 
-        {% if current_subscription and current_subscription.status == "active" %}
-            <p>Membership: <strong>Active</strong></p>
+                    <button class="primary-button" type="submit">
+                        Save Account Information
+                    </button>
+                </form>
+            </section>
 
-            {% if current_subscription.current_period_end %}
-                <p>
-                    Expires:
-                    <strong>
-                        {{ current_subscription.current_period_end.strftime('%d %B %Y') }}
-                    </strong>
+            <section class="card" id="password">
+                <div class="card-heading">
+                    <div class="heading-icon">◆</div>
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Choose a strong password to help protect your account.</p>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div class="field">
+                        <label for="current_password">Current Password</label>
+                        <input
+                            id="current_password"
+                            type="password"
+                            name="current_password"
+                            autocomplete="current-password"
+                            required>
+                    </div>
+
+                    <div class="field">
+                        <label for="new_password">New Password</label>
+                        <input
+                            id="new_password"
+                            type="password"
+                            name="new_password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+                        <p class="form-note">Your new password must contain at least 8 characters.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input
+                            id="confirm_password"
+                            type="password"
+                            name="confirm_password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+                    </div>
+
+                    <button class="primary-button" type="submit">
+                        Change Password
+                    </button>
+                </form>
+            </section>
+
+            <section class="card" id="privacy">
+                <div class="card-heading">
+                    <div class="heading-icon">◇</div>
+                    <div>
+                        <h2>Privacy Settings</h2>
+                        <p>Manage your profile and control the information other members can see.</p>
+                    </div>
+                </div>
+
+                <p class="form-note">
+                    Review your profile details and privacy options.
+                    Your phone number and email address are not displayed
+                    publicly in Discover.
                 </p>
-            {% endif %}
-        {% else %}
-            <p>Membership: <strong>Free Trial or Inactive</strong></p>
-        {% endif %}
 
-        <a class="link secondary" href="{{ url_for('subscription') }}">
-            Manage Membership
-        </a>
+                <a class="secondary-button" href="{{ url_for('profile') }}">
+                    Manage Profile and Privacy
+                </a>
+            </section>
+
+            <section class="card membership-card" id="membership">
+                <div class="card-heading">
+                    <div class="heading-icon">✦</div>
+                    <div>
+                        <h2>Nexa Membership</h2>
+                        <p>Your membership information</p>
+                    </div>
+                </div>
+
+                <div class="membership-status">
+                    <span></span>
+                    Free and Active
+                </div>
+
+                <p class="membership-description">
+                    All Nexa features are currently free for verified members.
+                    Enjoy discovering people and building meaningful connections.
+                </p>
+            </section>
+
+        </div>
     </div>
 
-    <a class="link" href="{{ url_for('dashboard') }}">
-        Back to Dashboard
-    </a>
+</main>
 
-</div>
+<footer>
+    <strong>nexa.</strong> &copy; 2026 | Adults 18+ Only
+    <br>
+    Meaningful connections begin here.
+</footer>
+
 </body>
 </html>

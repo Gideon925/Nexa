@@ -1,258 +1,421 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover adult connections, dating, friendship and companionship.">
-    <title>Nexa — Discover Your Connection</title>
+    <meta name="description" content="Nexa helps adults discover friendship, dating and meaningful connections.">
+    <meta name="theme-color" content="#10051f">
+
+    <title>Nexa — Real People. Meaningful Connections.</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <header class="navbar">
-        <a href="/" class="logo">nexa<span>.</span></a>
+<header class="navbar">
+    <a href="/" class="logo">
+        <span class="logo-heart">♥</span> nexa<span class="logo-dot">.</span>
+    </a>
 
-        <nav class="nav-links">
-            <a href="/">Home</a>
-            <a href="#about">About</a>
-            <a href="#categories">Features</a>
-            <a href="#how-it-works">How it works</a>
-        </nav>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
 
-        <div class="nav-actions">
-            <a href="/login" class="login-btn">Log in</a>
-            <a href="/register" class="signup-btn">Create account</a>
+    <label for="nav-toggle" class="menu-toggle" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <nav class="nav-links">
+        <a href="/" class="active">Home</a>
+        <a href="#about">About</a>
+        <a href="#categories">Features</a>
+        <a href="#how-it-works">How it works</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="/login" class="login-btn">Log in</a>
+        <a href="/register" class="signup-btn">Create account</a>
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                <span class="eyebrow-icon">✓</span>
+                18+ ADULT CONNECTIONS
+            </span>
+
+            <h1>
+                Real people.<br>
+                <span>Meaningful</span><br>
+                connections.
+            </h1>
+
+            <p class="hero-description">
+                Whether you're looking for friendship, dating,
+                companionship or something more, Nexa helps you
+                discover adults who share your interests and intentions.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/register" class="primary-btn">
+                    Join Nexa — It's free <span>→</span>
+                </a>
+
+                <a href="#discover" class="secondary-btn">
+                    Explore Nexa <span>⌕</span>
+                </a>
+            </div>
+
+            <div class="hero-benefits">
+                <div class="benefit">
+                    <span class="benefit-icon">✓</span>
+                    <span>Free access for<br>email-verified members</span>
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-icon">♙</span>
+                    <span>Your privacy<br>matters</span>
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-icon">♡</span>
+                    <span>Connect<br>your way</span>
+                </div>
+            </div>
+
         </div>
-    </header>
 
-    <main>
-        <section class="hero">
-            <div class="hero-content">
-                <span class="eyebrow">18+ ADULT CONNECTIONS</span>
+        <div class="hero-visual">
+            <div class="hero-image-glow"></div>
 
-                <h1>Meet people.<br>
-                    <span>Make connections.</span>
-                </h1>
+            <img
+                src="{{ url_for('static', filename='images/nexa-hero.png') }}"
+                alt="Smiling adults representing the Nexa community"
+                class="hero-image"
+                fetchpriority="high"
+            >
 
-                <p>
-                    Whether you're looking for friendship, dating,
-                    companionship or something more, discover people
-                    who are looking for the same connection.
-                </p>
-
-                <div class="hero-actions">
-                    <a href="/register" class="primary-btn">Get started — It's free</a>
-                    <a href="#discover" class="secondary-btn">Explore profiles</a>
-                </div>
-
-                <div class="hero-note">
-                    <span class="check">✓</span>
-                    Enjoy 7 days of free access when you join.
-                </div>
-            </div>
-
-            <div class="hero-visual">
-                <div class="visual-card main-card">
-                    <div class="visual-art">
-                        <div class="art-circle circle-one"></div>
-                        <div class="art-circle circle-two"></div>
-                        <div class="art-person">N</div>
-                    </div>
-                    <div class="visual-info">
-                        <div>
-                            <strong>Your next connection</strong>
-                            <small>Could be closer than you think.</small>
-                        </div>
-                        <span class="online-dot"></span>
-                    </div>
-                </div>
-
-                <div class="floating-card floating-top">
-                    <span class="floating-icon">♡</span>
-                    <div>
-                        <strong>Real connections</strong>
-                        <small>Meet on your terms</small>
-                    </div>
-                </div>
-
-                <div class="floating-card floating-bottom">
-                    <span class="floating-icon">✦</span>
-                    <div>
-                        <strong>Your choice matters</strong>
-                        <small>Privacy comes first</small>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        <section class="about-section" id="about">
-            <div class="section-heading">
-                <span class="eyebrow">GET TO KNOW NEXA</span>
-                <h2>A space to build meaningful connections</h2>
-                <p>
-                    Nexa helps adults discover people, build friendships
-                    and explore relationships based on shared interests
-                    and mutual intentions.
-                </p>
-            </div>
-            <div class="about-content">
+            <div class="hero-floating-card floating-community">
+                <span class="floating-icon">♥</span>
                 <div>
-                    <h3>Connect with intention</h3>
-                    <p>Choose the kind of connection you are interested in and discover people with similar intentions.</p>
+                    <strong>Real connections</strong>
+                    <small>Meet on your terms</small>
                 </div>
+            </div>
+
+            <div class="hero-floating-card floating-match">
+                <span class="floating-icon">✦</span>
                 <div>
-                    <h3>Your privacy matters</h3>
-                    <p>Manage your profile and contact-sharing preferences. Respect and consent are central to Nexa.</p>
-                </div>
-                <div>
-                    <h3>Adults only</h3>
-                    <p>Nexa is designed exclusively for adults aged 18 and above.</p>
+                    <strong>Your choice matters</strong>
+                    <small>Respect and privacy</small>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="search-section" id="discover">
-            <div class="section-heading">
-                <span class="eyebrow">START EXPLORING</span>
-                <h2>Find your kind of connection</h2>
-                <p>Discover adults who share your interests and intentions.</p>
-            </div>
-
-            <form class="search-box" action="/discover" method="GET">
-                <div class="search-field">
-                    <label for="connection">I'm looking for</label>
-                    <select name="connection" id="connection">
-                        <option value="">Any connection</option>
-                        <option value="hookup">Casual connections</option>
-                        <option value="fwb">Friends with benefits</option>
-                        <option value="dating">Dating</option>
-                        <option value="friendship">Friendship</option>
-                        <option value="serious">Serious relationship</option>
-                    </select>
-                </div>
-
-                <div class="search-divider"></div>
-
-                <div class="search-field">
-                    <label for="location">Location</label>
-                    <input type="text" name="location" id="location"
-                           placeholder="Enter city or area">
-                </div>
-
-                <div class="search-divider"></div>
-
-                <div class="search-field">
-                    <label for="age">Age range</label>
-                    <select name="age" id="age">
-                        <option value="">Any adult age</option>
-                        <option value="18-24">18–24</option>
-                        <option value="25-34">25–34</option>
-                        <option value="35-44">35–44</option>
-                        <option value="45+">45+</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="search-btn">Search people →</button>
-            </form>
-        </section>
-
-        <section class="categories-section" id="categories">
-            <div class="section-heading">
-                <span class="eyebrow">EXPLORE YOUR OPTIONS</span>
-                <h2>Connections for every intention</h2>
-                <p>Choose what you're interested in and discover like-minded adults.</p>
-            </div>
-
-            <div class="category-grid">
-                <a href="/discover?connection=hookup" class="category-card">
-                    <span class="category-icon">♡</span>
-                    <h3>Casual Connections</h3>
-                    <p>Meet adults interested in casual connections.</p>
-                    <span class="category-link">Explore →</span>
-                </a>
-
-                <a href="/discover?connection=fwb" class="category-card">
-                    <span class="category-icon">✦</span>
-                    <h3>Friends With Benefits</h3>
-                    <p>Find friendship with mutual romantic interests.</p>
-                    <span class="category-link">Explore →</span>
-                </a>
-
-                <a href="/discover?connection=dating" class="category-card">
-                    <span class="category-icon">♥</span>
-                    <h3>Dating</h3>
-                    <p>Meet someone and discover where things go.</p>
-                    <span class="category-link">Explore →</span>
-                </a>
-
-                <a href="/discover?connection=friendship" class="category-card">
-                    <span class="category-icon">◎</span>
-                    <h3>Friendship</h3>
-                    <p>Make new friends and meaningful connections.</p>
-                    <span class="category-link">Explore →</span>
-                </a>
-
-                <a href="/discover?connection=serious" class="category-card">
-                    <span class="category-icon">♡</span>
-                    <h3>Serious Relationships</h3>
-                    <p>Meet people looking for long-term commitment.</p>
-                    <span class="category-link">Explore →</span>
-                </a>
-            </div>
-        </section>
-
-        <section class="how-section" id="how-it-works">
-            <div class="section-heading">
-                <span class="eyebrow">SIMPLE AND STRAIGHTFORWARD</span>
-                <h2>How Nexa works</h2>
-            </div>
-
-            <div class="steps-grid">
-                <div class="step">
-                    <span class="step-number">01</span>
-                    <h3>Create your account</h3>
-                    <p>Register, verify that you're an adult and build your profile.</p>
-                </div>
-
-                <div class="step">
-                    <span class="step-number">02</span>
-                    <h3>Discover people</h3>
-                    <p>Browse profiles and find people with similar interests.</p>
-                </div>
-
-                <div class="step">
-                    <span class="step-number">03</span>
-                    <h3>Connect</h3>
-                    <p>Use the contact-unlock feature to access contact details shared by users.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="trial-section">
+    <!-- FEATURE STRIP -->
+    <section class="feature-strip">
+        <div class="feature-item">
+            <span class="feature-icon">⌕</span>
             <div>
-                <span class="eyebrow">YOUR JOURNEY STARTS HERE</span>
-                <h2>Ready to discover new connections?</h2>
-                <p>Create an account and enjoy your first 7 days free.</p>
+                <h3>Discover People</h3>
+                <p>Find like-minded adults near you</p>
             </div>
-            <a href="/register" class="trial-btn">Create your account →</a>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <a href="/" class="logo">nexa<span>.</span></a>
-
-        <p>Discover connections. Respect choices. Stay safe.</p>
-
-        <div class="footer-links">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/safety">Safety</a>
-            <a href="/contact">Contact</a>
         </div>
 
-        <small>© 2026 Nexa. All rights reserved. Adults 18+ only.</small>
-    </footer>
+        <div class="feature-item">
+            <span class="feature-icon">☏</span>
+            <div>
+                <h3>Chat Freely</h3>
+                <p>Start meaningful conversations</p>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-icon">✓</span>
+            <div>
+                <h3>Stay Safe</h3>
+                <p>Your privacy is important</p>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-icon">♡</span>
+            <div>
+                <h3>Be Yourself</h3>
+                <p>Connect without judgment</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+
+        <div class="section-heading">
+            <span class="eyebrow light-eyebrow">GET TO KNOW NEXA</span>
+            <h2>A space for <span>real connections</span></h2>
+            <p>
+                Nexa brings adults together to discover people,
+                build friendships and explore relationships based
+                on shared interests and mutual intentions.
+            </p>
+        </div>
+
+        <div class="about-content">
+
+            <div class="about-card">
+                <span class="about-icon">♡</span>
+                <h3>Connect with intention</h3>
+                <p>
+                    Choose the kind of connection you want and
+                    discover people with similar intentions.
+                </p>
+            </div>
+
+            <div class="about-card">
+                <span class="about-icon">◇</span>
+                <h3>Your privacy matters</h3>
+                <p>
+                    Manage your profile and contact-sharing preferences.
+                    Respect and consent matter on Nexa.
+                </p>
+            </div>
+
+            <div class="about-card">
+                <span class="about-icon">18+</span>
+                <h3>Adults only</h3>
+                <p>
+                    Nexa is designed exclusively for adults
+                    aged 18 and above.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DISCOVER -->
+    <section class="search-section" id="discover">
+
+        <div class="section-heading">
+            <span class="eyebrow light-eyebrow">YOUR NEXT CONNECTION STARTS HERE</span>
+            <h2>Find your kind of <span>connection</span></h2>
+            <p>
+                Discover adults who share your interests,
+                preferences and intentions.
+            </p>
+        </div>
+
+        <form class="search-box" action="/discover" method="GET">
+
+            <div class="search-field">
+                <label for="q">Search people</label>
+                <input
+                    type="text"
+                    name="q"
+                    id="q"
+                    placeholder="Name, interest or keyword">
+            </div>
+
+            <div class="search-field">
+                <label for="preference">I'm looking for</label>
+                <select name="preference" id="preference">
+                    <option value="">Any connection</option>
+                    <option value="Dating">Dating</option>
+                    <option value="Friendship">Friendship</option>
+                    <option value="Friends with benefits">Friends with benefits</option>
+                    <option value="Casual connections">Casual connections</option>
+                    <option value="Serious relationship">Serious relationship</option>
+                </select>
+            </div>
+
+            <div class="search-field">
+                <label for="gender">Gender</label>
+                <select name="gender" id="gender">
+                    <option value="">Any gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="search-field">
+                <label for="location">Location</label>
+                <input
+                    type="text"
+                    name="location"
+                    id="location"
+                    placeholder="Enter city or area">
+            </div>
+
+            <div class="search-field">
+                <label for="min_age">Minimum age</label>
+                <select name="min_age" id="min_age">
+                    <option value="18">18 years</option>
+                    <option value="25">25 years</option>
+                    <option value="35">35 years</option>
+                    <option value="45">45 years</option>
+                </select>
+            </div>
+
+            <div class="search-field">
+                <label for="max_age">Maximum age</label>
+                <select name="max_age" id="max_age">
+                    <option value="100">Any age</option>
+                    <option value="24">24 years</option>
+                    <option value="34">34 years</option>
+                    <option value="44">44 years</option>
+                    <option value="54">54 years</option>
+                    <option value="64">64 years</option>
+                    <option value="74">74 years</option>
+                    <option value="84">84 years</option>
+                    <option value="94">94 years</option>
+                </select>
+            </div>
+
+            <button type="submit" class="search-btn">
+                Find people <span>→</span>
+            </button>
+
+        </form>
+
+        <p class="search-note">
+            Log in and complete your profile to explore Nexa members.
+        </p>
+    </section>
+
+    <!-- CONNECTION CATEGORIES -->
+    <section class="categories-section" id="categories">
+
+        <div class="section-heading">
+            <span class="eyebrow">EXPLORE YOUR POSSIBILITIES</span>
+            <h2>One community. <span>Different intentions.</span></h2>
+            <p>
+                Everyone is looking for something different.
+                Find the connection that feels right for you.
+            </p>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="/discover?preference=Casual%20connections" class="category-card">
+                <span class="category-icon">♡</span>
+                <h3>Casual Connections</h3>
+                <p>Meet adults interested in relaxed, casual connections.</p>
+                <span class="category-link">Explore connections →</span>
+            </a>
+
+            <a href="/discover?preference=Friends%20with%20benefits" class="category-card">
+                <span class="category-icon">✦</span>
+                <h3>Friends With Benefits</h3>
+                <p>Discover people interested in friendship with mutual romantic interests.</p>
+                <span class="category-link">Explore connections →</span>
+            </a>
+
+            <a href="/discover?preference=Dating" class="category-card">
+                <span class="category-icon">♥</span>
+                <h3>Dating</h3>
+                <p>Meet someone new and discover where things could go.</p>
+                <span class="category-link">Explore connections →</span>
+            </a>
+
+            <a href="/discover?preference=Friendship" class="category-card">
+                <span class="category-icon">◎</span>
+                <h3>Friendship</h3>
+                <p>Make new friends and build meaningful relationships.</p>
+                <span class="category-link">Explore connections →</span>
+            </a>
+
+            <a href="/discover?preference=Serious%20relationship" class="category-card">
+                <span class="category-icon">♡</span>
+                <h3>Serious Relationships</h3>
+                <p>Connect with people interested in long-term commitment.</p>
+                <span class="category-link">Explore connections →</span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how-it-works">
+
+        <div class="section-heading">
+            <span class="eyebrow light-eyebrow">SIMPLE AND STRAIGHTFORWARD</span>
+            <h2>Get started in <span>3 easy steps</span></h2>
+            <p>Joining Nexa is simple. Your next connection could be closer than you think.</p>
+        </div>
+
+        <div class="steps-grid">
+
+            <div class="step">
+                <span class="step-number">01</span>
+                <span class="step-icon">♙</span>
+                <h3>Create your account</h3>
+                <p>Register, verify your email and complete your adult profile.</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">02</span>
+                <span class="step-icon">⌕</span>
+                <h3>Discover people</h3>
+                <p>Browse member profiles and find adults with similar interests.</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">03</span>
+                <span class="step-icon">♡</span>
+                <h3>Connect and chat</h3>
+                <p>Send connection requests, connect when accepted and start messaging.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="trial-section">
+        <div class="trial-content">
+            <span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+            <h2>Ready to discover <span>your people?</span></h2>
+            <p>
+                Create your Nexa account and enjoy free access
+                to the platform as an email-verified member.
+            </p>
+        </div>
+
+        <a href="/register" class="trial-btn">
+            Join Nexa today →
+        </a>
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <a href="/" class="logo">
+        <span class="logo-heart">♥</span> nexa<span class="logo-dot">.</span>
+    </a>
+
+    <p>Discover connections. Respect choices. Stay safe.</p>
+
+    <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="#about">About Nexa</a>
+        <a href="#categories">Explore connections</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="/login">Log in</a>
+        <a href="/register">Create account</a>
+    </div>
+
+    <small>© 2026 Nexa. All rights reserved. Adults 18+ only.</small>
+
+</footer>
 
 </body>
 </html>

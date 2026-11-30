@@ -5,109 +5,291 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexa | Status</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
+:root {
+    --purple: #7136ad;
+    --purple-dark: #4d217e;
+    --purple-light: #f1e8fa;
+    --ink: #241b30;
+    --muted: #81788b;
+    --border: #eee8f3;
+    --surface: #ffffff;
+    --page: #f8f6fa;
+    --shadow: 0 12px 35px rgba(49, 24, 73, .07);
+}
+
 * { box-sizing: border-box; }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f7f5fa;
-    color: #292333;
+    font-family: "DM Sans", sans-serif;
+    background:
+        radial-gradient(circle at 8% 5%, #f0e5fb 0, transparent 25%),
+        var(--page);
+    color: var(--ink);
 }
 
-header {
-    background: white;
-    padding: 15px 6%;
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+    height: 76px;
+    background: rgba(255,255,255,.94);
+    border-bottom: 1px solid var(--border);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 10px #00000010;
+    justify-content: space-between;
+    padding: 0 max(5%, calc((100% - 1250px)/2));
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(15px);
 }
 
-.logo {
-    color: #642da0;
-    font-size: 26px;
-    font-weight: bold;
-}
-
-header a {
-    color: #642da0;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--purple);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
     text-decoration: none;
-    font-weight: bold;
+}
+
+.brand-mark {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    background: linear-gradient(145deg, #8d55c7, #54218a);
+    box-shadow: 0 5px 13px #7136ad35;
+    font-size: 21px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.nav-link {
+    color: #62566f;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 16px;
+    border-radius: 12px;
+    transition: .2s;
+}
+
+.nav-link:hover {
+    color: var(--purple);
+    background: var(--purple-light);
+}
+
+.nav-link.active {
+    color: var(--purple);
+    background: var(--purple-light);
 }
 
 main {
-    max-width: 950px;
-    margin: 25px auto;
-    padding: 15px;
+    width: min(1120px, 92%);
+    margin: 38px auto 65px;
 }
 
-h1, h2, h3 { color: #642da0; }
-
-.status-panel {
-    background: white;
-    padding: 22px;
-    border-radius: 15px;
-    box-shadow: 0 3px 15px #00000008;
+.page-heading {
+    margin-bottom: 25px;
 }
 
-.panel-heading {
+.eyebrow {
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.page-heading h1 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(30px, 4vw, 43px);
+    line-height: 1.15;
+    margin: 0 0 9px;
+    letter-spacing: -.8px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.status-shell {
+    background: var(--surface);
+    border: 1px solid #eee8f3;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.status-heading {
+    padding: 25px 29px 21px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
 }
 
-.panel-heading h2 { margin: 0; }
+.heading-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.heading-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    color: white;
+    background: linear-gradient(145deg, #9863cf, #612a99);
+    font-size: 22px;
+}
+
+.heading-title h2 {
+    font-size: 19px;
+    margin: 0 0 4px;
+    letter-spacing: -.4px;
+}
+
+.heading-title p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.primary-button {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 19px;
+    color: white;
+    background: linear-gradient(135deg, #8550bd, #5b278f);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 15px #7136ad30;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.primary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px #7136ad40;
+}
+
+.status-section {
+    padding: 25px 29px 28px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 19px;
+}
+
+.section-heading h3 {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
 
 .status-row {
     display: flex;
-    gap: 22px;
+    gap: 25px;
     overflow-x: auto;
-    padding: 22px 3px 12px;
+    padding: 5px 3px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #d8c6e9 transparent;
 }
 
 .status-person {
-    flex: 0 0 90px;
-    width: 90px;
+    flex: 0 0 91px;
+    width: 91px;
+    min-width: 91px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
     text-align: center;
     cursor: pointer;
-    border: 0;
-    background: transparent;
-    color: #292333;
-    padding: 0;
-    font: inherit;
+}
+
+.avatar-wrap {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 10px;
 }
 
 .avatar-ring {
-    width: 76px;
-    height: 76px;
+    width: 78px;
+    height: 78px;
     padding: 3px;
     border-radius: 50%;
-    margin: 0 auto 8px;
-    background: conic-gradient(#642da0, #a66cdb, #642da0);
+    background: conic-gradient(
+        #7136ad 0deg,
+        #b17bdd 120deg,
+        #7136ad 240deg,
+        #b17bdd 360deg
+    );
+    transition: transform .2s;
+}
+
+.status-person:hover .avatar-ring {
+    transform: scale(1.06);
+}
+
+
+.avatar-ring.status-unviewed {
+    background: #16a34a;
+}
+
+.avatar-ring.status-viewed {
+    background: #2563eb;
 }
 
 .avatar-ring.no-status {
-    background: #d9c9e8;
-    border: 2px dashed #8d65b2;
-    padding: 2px;
+    padding: 3px;
+    background: #e4d8ef;
 }
 
 .avatar-inner {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    background: #eee5f6;
     border: 3px solid white;
+    border-radius: 50%;
+    background: #f0e7f8;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    color: #642da0;
+    color: var(--purple);
     font-size: 25px;
-    font-weight: bold;
+    font-weight: 800;
 }
 
 .avatar-inner img {
@@ -118,185 +300,231 @@ h1, h2, h3 { color: #642da0; }
 
 .person-name {
     display: block;
-    font-size: 13px;
-    white-space: nowrap;
+    max-width: 91px;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-.add-status {
-    position: relative;
+.person-subtitle {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.add-status .avatar-ring {
+    background: #e7d9f3;
 }
 
 .plus {
     position: absolute;
-    right: 1px;
-    bottom: 25px;
+    right: -2px;
+    bottom: -1px;
     width: 27px;
     height: 27px;
+    display: grid;
+    place-items: center;
+    border: 3px solid white;
     border-radius: 50%;
-    background: #642da0;
+    background: var(--purple);
     color: white;
-    border: 2px solid white;
-    font-size: 21px;
-    line-height: 22px;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.status-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 29px;
 }
 
 .upload-panel {
     display: none;
-    margin-top: 20px;
-    padding: 20px;
-    border: 1px solid #e8def1;
-    border-radius: 12px;
-    background: #fcfaff;
+    margin: 0 29px 28px;
+    padding: 25px;
+    border: 1px solid #e9def2;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fcfaff, #f8f3fc);
 }
 
 .upload-panel.open { display: block; }
 
-.upload-panel input[type="file"] {
-    display: block;
-    width: 100%;
-    margin: 15px 0;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: white;
+.upload-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-button, .button {
-    background: #642da0;
-    color: white;
+.upload-title h3 {
+    font-size: 18px;
+    margin: 0 0 5px;
+}
+
+.upload-title p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.close-upload {
     border: 0;
-    padding: 11px 18px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
+    background: #eee5f5;
+    color: var(--purple);
+    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
 }
 
-button:hover, .button:hover { background: #4f2180; }
-
-.secondary-button {
-    background: #eee5f6;
-    color: #642da0;
-}
-
-.secondary-button:hover {
-    background: #e2d2f0;
+.form-label {
+    display: block;
+    color: #493b58;
+    font-size: 12px;
+    font-weight: 800;
+    margin: 17px 0 8px;
 }
 
 .upload-panel textarea,
 .upload-panel select {
     display: block;
     width: 100%;
-    margin: 8px 0 16px;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    padding: 13px 14px;
+    border: 1px solid #e4dbe9;
+    border-radius: 11px;
+    outline: none;
     background: white;
-    color: #292333;
-    font: inherit;
+    color: var(--ink);
+    font-size: 13px;
+    transition: border .2s, box-shadow .2s;
+}
+
+.upload-panel textarea:focus,
+.upload-panel select:focus {
+    border-color: #a77bc9;
+    box-shadow: 0 0 0 3px #7136ad13;
 }
 
 .upload-panel textarea {
     resize: vertical;
+    min-height: 95px;
 }
 
-.caption-group {
-    display: none;
-}
-
-.caption-group.visible {
+.upload-panel input[type="file"] {
     display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px dashed #c9b3dc;
+    border-radius: 11px;
+    background: white;
+    color: #6b5d77;
+    font-size: 12px;
 }
 
-.add-status-action {
-    margin-left: 10px;
-    padding: 8px 13px;
-    font-size: 13px;
+.caption-group { display: none; }
+.caption-group.visible { display: block; }
+
+.upload-hint {
+    padding: 13px 15px;
+    margin: 15px 0 19px;
+    border-radius: 11px;
+    background: #f0e8f7;
+    color: #705b81;
+    font-size: 11px;
+    line-height: 1.8;
 }
 
-.status-text-card {
-    width: min(680px, 90%);
-    max-height: 75%;
-    overflow-wrap: anywhere;
-    overflow-y: auto;
-    padding: 28px;
-    color: white;
-    text-align: center;
-    font-size: clamp(24px, 5vw, 42px);
-    font-weight: bold;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    z-index: 1;
+.upload-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.status-caption {
-    position: absolute;
-    left: 5%;
-    right: 5%;
-    bottom: 18px;
-    z-index: 1;
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: #000000a8;
-    color: white;
-    text-align: center;
-    font-size: 16px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
+.secondary-button {
+    border: 1px solid #e3d8ec;
+    border-radius: 11px;
+    padding: 11px 17px;
+    color: #6e4a8c;
+    background: white;
+    font-size: 12px;
+    font-weight: 800;
 }
 
-.notice {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #777;
-}
+.secondary-button:hover { background: #f5eff9; }
 
 .flash {
-    padding: 13px;
-    margin: 15px 0;
-    border-radius: 8px;
+    margin: 18px 29px 0;
+    padding: 13px 16px;
+    border-radius: 11px;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
-.flash.success { background: #e5f7e9; color: #216b32; }
-.flash.error { background: #ffe8e8; color: #9a2929; }
+.flash.success { background: #e8f7ec; color: #216b37; }
+.flash.error { background: #fff0f0; color: #9a2929; }
 
 .empty-message {
-    color: #777;
+    padding: 24px 12px;
+    color: var(--muted);
+    font-size: 13px;
     text-align: center;
-    padding: 25px 10px;
+    background: #fbf9fc;
+    border: 1px dashed #e8dfee;
+    border-radius: 14px;
 }
 
-/* Full-screen Status viewer */
+.expiry-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 14px;
+    color: var(--muted);
+    background: #fbf9fc;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+}
+
+/* Full-screen status viewer */
 
 .viewer {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: #17121d;
-    color: white;
     flex-direction: column;
+    background: #100d15;
+    color: white;
 }
 
 .viewer.open { display: flex; }
 
 .viewer-top {
-    padding: 14px 16px;
-    z-index: 2;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 17px 20px 12px;
+    z-index: 4;
 }
 
 .progress-list {
     display: flex;
     gap: 4px;
     width: 100%;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .progress-track {
     height: 3px;
     flex: 1;
-    border-radius: 5px;
+    border-radius: 8px;
     background: #ffffff55;
     overflow: hidden;
 }
@@ -310,43 +538,50 @@ button:hover, .button:hover { background: #4f2180; }
 .viewer-member {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
 }
 
 .viewer-avatar {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #ffffff55;
     border-radius: 50%;
     object-fit: cover;
-    background: #642da0;
+    background: var(--purple);
 }
 
 .viewer-member-name {
-    font-weight: bold;
+    font-size: 14px;
+    font-weight: 800;
 }
 
 .viewer-time {
-    font-size: 12px;
-    color: #ddd;
     margin-top: 4px;
+    color: #c9c2d0;
+    font-size: 11px;
 }
 
 .viewer-close {
     margin-left: auto;
-    background: transparent;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 9px;
     color: white;
-    font-size: 27px;
-    padding: 3px 10px;
+    background: #ffffff18;
+    font-size: 28px;
 }
 
+.viewer-close:hover { background: #ffffff30; }
+
 .viewer-content {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
     overflow: hidden;
+    background: #17121d;
 }
 
 .viewer-content img,
@@ -356,7 +591,10 @@ button:hover, .button:hover { background: #4f2180; }
     object-fit: contain;
 }
 
-.viewer-content video { width: 100%; height: 100%; }
+.viewer-content video {
+    width: 100%;
+    height: 100%;
+}
 
 .viewer-tap-left,
 .viewer-tap-right {
@@ -370,50 +608,262 @@ button:hover, .button:hover { background: #4f2180; }
 .viewer-tap-left { left: 0; }
 .viewer-tap-right { right: 0; }
 
+.status-text-card {
+    width: min(680px, 90%);
+    max-height: 75%;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding: 30px;
+    color: white;
+    text-align: center;
+    font-size: clamp(25px, 5vw, 43px);
+    font-weight: 800;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    z-index: 1;
+}
+
+.status-caption {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 18px;
+    z-index: 3;
+    padding: 13px 17px;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    background: #000000b8;
+    color: white;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    backdrop-filter: blur(8px);
+}
+
+
 .viewer-bottom {
     min-height: 65px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding: 12px;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #17121d;
 }
 
-.delete-status-button {
-    background: #b52e3b;
-}
-
-.viewer-counter {
-    color: #ddd;
+.status-interactions {
+    width: min(620px, 100%);
+    color: #fff;
     font-size: 13px;
 }
 
-@media (max-width: 600px) {
-    main { margin: 10px auto; padding: 10px; }
-    .status-panel { padding: 16px; }
-    .status-row { gap: 17px; }
-    .viewer-content img { max-width: 100%; }
+.status-interaction-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+.status-like-button {
+    border: 1px solid #ffffff35;
+    border-radius: 20px;
+    padding: 8px 16px;
+    color: white;
+    background: #ffffff16;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status-like-button.liked {
+    color: #ff8da1;
+    border-color: #ff8da1;
+    background: #ff8da120;
+}
+
+.status-view-count {
+    color: #d5cedb;
+    font-size: 12px;
+}
+
+.status-comments {
+    max-height: 105px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #ffffff0d;
+}
+
+.status-comment {
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+    color: #eee8f3;
+}
+
+.status-comment strong {
+    color: #fff;
+    margin-right: 5px;
+}
+
+.status-comment time {
+    display: block;
+    margin-top: 2px;
+    color: #a99fb2;
+    font-size: 10px;
+}
+
+.status-comment-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.status-comment-form input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid #ffffff30;
+    border-radius: 20px;
+    padding: 10px 14px;
+    color: white;
+    background: #ffffff12;
+    outline: none;
+}
+
+.status-comment-form button {
+    border: 0;
+    border-radius: 20px;
+    padding: 9px 16px;
+    color: white;
+    background: #7541b8;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status-viewers {
+    margin-top: 8px;
+    color: #d5cedb;
+    font-size: 12px;
+}
+
+.status-viewers-list {
+    margin-top: 4px;
+    color: #eee8f3;
+}
+
+
+.delete-status-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: white;
+    background: #b52e3b;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.viewer-counter {
+    color: #d5cedb;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .topbar {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    .brand { font-size: 24px; }
+    .brand-mark { width: 35px; height: 35px; }
+
+    .nav-link {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    main {
+        width: 94%;
+        margin: 25px auto 40px;
+    }
+
+    .status-heading {
+        padding: 19px 17px;
+    }
+
+    .status-section {
+        padding: 21px 17px;
+    }
+
+    .status-divider { margin: 0 17px; }
+
+    .status-row { gap: 19px; }
+
+    .upload-panel {
+        margin: 0 15px 18px;
+        padding: 18px;
+    }
+
+    .flash { margin-left: 17px; margin-right: 17px; }
+
+    .status-caption {
+        left: 3%;
+        right: 3%;
+        bottom: 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 430px) {
+    .topbar-right { gap: 2px; }
+    .nav-link { padding: 8px 9px; font-size: 11px; }
+    .page-heading h1 { font-size: 32px; }
+    .status-heading { align-items: flex-start; }
+    .heading-icon { width: 40px; height: 40px; }
+    .heading-title h2 { font-size: 16px; }
+    .primary-button { padding: 11px 12px; font-size: 11px; }
+    .status-row { gap: 15px; }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <div class="logo">Nexa</div>
-    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+<header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark">N</span>
+        Nexa
+    </a>
+
+    <nav class="topbar-right">
+        <a class="nav-link" href="{{ url_for('dashboard') }}">Home</a>
+        <a class="nav-link" href="{{ url_for('discover') }}">Discover</a>
+        <a class="nav-link active" href="{{ url_for('status_feed') }}">Status</a>
+    </nav>
 </header>
 
 <main>
 
-    <section class="status-panel">
+    <div class="page-heading">
+        <div class="eyebrow">Stay connected</div>
+        <h1>Moments that matter.</h1>
+        <p>Share what's happening in your world and see what your connections are up to.</p>
+    </div>
 
-        <div class="panel-heading">
-            <h2>Status Updates</h2>
-            <div>
-                <span class="notice">Updates disappear after 24 hours</span>
-                <button type="button" id="openUploadButton" class="add-status-action">Add Status</button>
+    <section class="status-shell">
+
+        <div class="status-heading">
+            <div class="heading-title">
+                <div class="heading-icon">◉</div>
+                <div>
+                    <h2>Status updates</h2>
+                    <p>See the latest moments from your Nexa community</p>
+                </div>
             </div>
+
+            <button type="button" id="openUploadButton" class="primary-button">
+                + Add Status
+            </button>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -424,74 +874,96 @@ button:hover, .button:hover { background: #4f2180; }
             {% endif %}
         {% endwith %}
 
-        <div class="status-row">
-
-            {% for group in status_groups %}
-
-                {% if group.member.id == user.id %}
-
-                    <button
-                        type="button"
-                        class="status-person add-status"
-                        id="myStatusButton"
-                    >
-                        <div class="avatar-ring {% if not group.statuses %}no-status{% endif %}">
-                            <div class="avatar-inner">
-                                {% if user.profile_photo %}
-                                    <img
-                                        src="{{ url_for('static', filename='uploads/' ~ user.profile_photo) }}"
-                                        alt="Your profile picture"
-                                    >
-                                {% else %}
-                                    {{ user.full_name[0]|upper }}
-                                {% endif %}
-                            </div>
-                        </div>
-
-                        <span class="plus">+</span>
-                        <span class="person-name">My Status</span>
-                    </button>
-
-                {% elif group.statuses %}
-
-                    <button
-                        type="button"
-                        class="status-person"
-                        data-open-group="{{ loop.index0 }}"
-                    >
-                        <div class="avatar-ring">
-                            <div class="avatar-inner">
-                                {% if group.member.profile_photo %}
-                                    <img
-                                        src="{{ url_for('static', filename='uploads/' ~ group.member.profile_photo) }}"
-                                        alt="{{ group.member.full_name }}"
-                                    >
-                                {% else %}
-                                    {{ group.member.full_name[0]|upper }}
-                                {% endif %}
-                            </div>
-                        </div>
-
-                        <span class="person-name">
-                            {{ group.member.full_name }}
-                        </span>
-                    </button>
-
-                {% endif %}
-
-            {% endfor %}
-
-        </div>
-
-        {% if status_groups|length <= 1 %}
-            <div class="empty-message">
-                No other active Status updates yet. Share yours first.
+        <section class="status-section">
+            <div class="section-heading">
+                <h3>Recent updates</h3>
+                <span>Disappears after 24 hours</span>
             </div>
-        {% endif %}
 
-        <div class="upload-panel" id="uploadPanel">
+            <div class="status-row">
 
-            <h3>Add to My Status</h3>
+                {% for group in status_groups %}
+
+                    {% if group.member.id == user.id %}
+
+                        <button
+                            type="button"
+                            class="status-person add-status"
+                            id="myStatusButton"
+                        >
+                            <div class="avatar-wrap">
+                                <div class="avatar-ring {% if not group.statuses %}no-status{% endif %}">
+                                    <div class="avatar-inner">
+                                        {% if user.profile_photo %}
+                                            <img
+                                                src="{{ url_for('static', filename='uploads/' ~ user.profile_photo) }}"
+                                                alt="Your profile picture"
+                                            >
+                                        {% else %}
+                                            {{ user.full_name[0]|upper }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <span class="plus">+</span>
+                            </div>
+
+                            <span class="person-name">My Status</span>
+                            <span class="person-subtitle">
+                                {% if group.statuses %}View your updates{% else %}Add an update{% endif %}
+                            </span>
+                        </button>
+
+                    {% elif group.statuses %}
+
+                        <button
+                            type="button"
+                            class="status-person"
+                            data-open-group="{{ loop.index0 }}"
+                        >
+                            <div class="avatar-wrap">
+                                <div class="avatar-ring {% if group.all_viewed %}status-viewed{% else %}status-unviewed{% endif %}"
+     data-status-member-id="{{ group.member.id }}">
+                                    <div class="avatar-inner">
+                                        {% if group.member.profile_photo %}
+                                            <img
+                                                src="{{ url_for('static', filename='uploads/' ~ group.member.profile_photo) }}"
+                                                alt="{{ group.member.full_name }}"
+                                            >
+                                        {% else %}
+                                            {{ group.member.full_name[0]|upper }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="person-name">{{ group.member.full_name }}</span>
+                            <span class="person-subtitle">Status update</span>
+                        </button>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+            {% if status_groups|length <= 1 %}
+                <div class="empty-message">
+                    No other active Status updates yet. Be the first to share a moment.
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="status-divider"></div>
+
+        <section class="upload-panel" id="uploadPanel">
+
+            <div class="upload-title">
+                <div>
+                    <h3>Create a Status</h3>
+                    <p>Share a thought, photo or short video with your connections.</p>
+                </div>
+                <button type="button" class="close-upload" id="cancelUpload" aria-label="Close">&times;</button>
+            </div>
 
             <form
                 action="{{ url_for('upload_status') }}"
@@ -499,16 +971,16 @@ button:hover, .button:hover { background: #4f2180; }
                 enctype="multipart/form-data"
             >
 
-                <label for="text_content">Write a text Status</label>
+                <label class="form-label" for="text_content">Write a text Status</label>
                 <textarea
                     id="text_content"
                     name="text_content"
                     maxlength="1000"
                     rows="4"
-                    placeholder="What would you like to share?"
+                    placeholder="What's happening in your world?"
                 ></textarea>
 
-                <label for="background_color">Text Status background</label>
+                <label class="form-label" for="background_color">Choose your text background</label>
                 <select id="background_color" name="background_color">
                     <option value="#5631A8">Nexa Purple</option>
                     <option value="#7B2CBF">Violet</option>
@@ -521,17 +993,17 @@ button:hover, .button:hover { background: #4f2180; }
                 </select>
 
                 <div id="captionGroup" class="caption-group">
-                    <label for="caption">Add a caption (optional)</label>
+                    <label class="form-label" for="caption">Add a caption (optional)</label>
                     <textarea
                         id="caption"
                         name="caption"
                         maxlength="500"
                         rows="2"
-                        placeholder="Write something about your picture or video"
+                        placeholder="Write something about your picture or video..."
                     ></textarea>
                 </div>
 
-                <label for="media_files">Choose pictures or videos (optional)</label>
+                <label class="form-label" for="media_files">Add pictures or videos</label>
                 <input
                     type="file"
                     id="media_files"
@@ -540,20 +1012,24 @@ button:hover, .button:hover { background: #4f2180; }
                     multiple
                 >
 
-                <p class="notice">
-                    Write a message, select media, or do both.<br>
+                <div class="upload-hint">
+                    You can share text, media, or both.<br>
                     Pictures: JPEG, PNG or WEBP.<br>
                     Videos: maximum 12 seconds.<br>
-                    Maximum file size: 25 MB each. You can select multiple files.
-                </p>
+                    Maximum file size: 25 MB each. Multiple files are supported.
+                </div>
 
-                <button type="submit">Share Status</button>
-                <button type="button" class="secondary-button" id="cancelUpload">
-                    Cancel
-                </button>
+                <div class="upload-actions">
+                    <button type="submit" class="primary-button">Share Status</button>
+                    <button type="button" class="secondary-button" id="cancelUploadSecondary">Cancel</button>
+                </div>
 
             </form>
+        </section>
 
+        <div class="expiry-note">
+            <span>◷</span>
+            Your Status updates automatically disappear after 24 hours.
         </div>
 
     </section>
@@ -565,7 +1041,6 @@ button:hover, .button:hover { background: #4f2180; }
 <div class="viewer" id="statusViewer">
 
     <div class="viewer-top">
-
         <div class="progress-list" id="progressList"></div>
 
         <div class="viewer-member">
@@ -575,11 +1050,8 @@ button:hover, .button:hover { background: #4f2180; }
                 <div class="viewer-time" id="viewerTime"></div>
             </div>
 
-            <button class="viewer-close" id="closeViewer" aria-label="Close">
-                &times;
-            </button>
+            <button class="viewer-close" id="closeViewer" aria-label="Close">&times;</button>
         </div>
-
     </div>
 
     <div class="viewer-content" id="viewerContent">
@@ -588,6 +1060,37 @@ button:hover, .button:hover { background: #4f2180; }
     </div>
 
     <div class="viewer-bottom">
+        <div class="status-interactions" id="statusInteractionPanel">
+            <div class="status-interaction-actions">
+                <button type="button" class="status-like-button" id="statusLikeButton">
+                    Like
+                </button>
+                <span class="status-view-count" id="statusViewCount"></span>
+            </div>
+
+            <div class="status-comments" id="statusComments" style="display:none;">
+                <div>No comments yet.</div>
+            </div>
+
+            <form class="status-comment-form" id="statusCommentForm">
+                <input
+                    type="text"
+                    id="statusCommentInput"
+                    name="comment"
+                    maxlength="2000"
+                    placeholder="Reply privately..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit">Send</button>
+            </form>
+
+            <div class="status-viewers" id="statusViewers" style="display:none;">
+                Viewed by:
+                <div class="status-viewers-list" id="statusViewersList"></div>
+            </div>
+        </div>
+
         <span class="viewer-counter" id="viewerCounter"></span>
 
         <form id="deleteStatusForm" method="POST" style="display:none;">
@@ -623,7 +1126,12 @@ const statusGroups = [
                 backgroundColor: {{ status.background_color|tojson }},
                 duration: {{ status.duration_seconds|tojson }},
                 uploaded: {{ status.uploaded_at.strftime('%d %b %Y, %I:%M %p')|tojson }},
-                deleteUrl: {{ url_for('delete_status', status_id=status.id)|tojson }}
+                deleteUrl: {{ url_for('delete_status', status_id=status.id)|tojson }},
+                viewUrl: {{ url_for('record_status_view', status_id=status.id)|tojson }},
+                interactionsUrl: {{ url_for('get_status_interactions', status_id=status.id)|tojson }},
+                likeUrl: {{ url_for('toggle_status_like', status_id=status.id)|tojson }},
+                commentUrl: {{ url_for('comment_on_status', status_id=status.id)|tojson }},
+                viewed: {{ (status.id in viewed_status_ids)|tojson }}
             }{% if not loop.last %},{% endif %}
             {% endfor %}
         ]
@@ -639,6 +1147,13 @@ const viewerAvatar = document.getElementById("viewerAvatar");
 const viewerTime = document.getElementById("viewerTime");
 const viewerCounter = document.getElementById("viewerCounter");
 const deleteForm = document.getElementById("deleteStatusForm");
+const statusLikeButton = document.getElementById("statusLikeButton");
+const statusViewCount = document.getElementById("statusViewCount");
+const statusComments = document.getElementById("statusComments");
+const statusCommentForm = document.getElementById("statusCommentForm");
+const statusCommentInput = document.getElementById("statusCommentInput");
+const statusViewers = document.getElementById("statusViewers");
+const statusViewersList = document.getElementById("statusViewersList");
 
 let activeGroup = 0;
 let activeStatus = 0;
@@ -680,6 +1195,151 @@ function openGroup(groupIndex) {
 
     showStatus();
 }
+
+
+async function loadStatusInteractions(status) {
+    try {
+        const response = await fetch(status.interactionsUrl);
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        statusLikeButton.textContent =
+            (data.liked_by_me ? "♥ Liked" : "♡ Like") +
+            " (" + data.like_count + ")";
+        statusLikeButton.classList.toggle("liked", data.liked_by_me);
+
+        statusViewCount.textContent =
+            data.viewer_count + " views";
+
+        statusComments.replaceChildren();
+
+        if (!data.comments.length) {
+            const empty = document.createElement("div");
+            empty.textContent = "No comments yet.";
+            statusComments.appendChild(empty);
+        } else {
+            data.comments.forEach(item => {
+                const comment = document.createElement("div");
+                comment.className = "status-comment";
+
+                const author = document.createElement("strong");
+                author.textContent = item.name;
+
+                const message = document.createElement("span");
+                message.textContent = item.comment;
+
+                const time = document.createElement("time");
+                time.textContent = item.created_at;
+
+                comment.append(author, message, time);
+                statusComments.appendChild(comment);
+            });
+        }
+
+        statusViewers.style.display = data.can_see_viewers ? "block" : "none";
+        statusViewersList.replaceChildren();
+
+        if (data.can_see_viewers) {
+            if (!data.viewers.length) {
+                statusViewersList.textContent = "No viewers yet.";
+            } else {
+                data.viewers.forEach(item => {
+                    const viewerItem = document.createElement("div");
+                    viewerItem.textContent =
+                        item.name + " · " + item.viewed_at;
+                    statusViewersList.appendChild(viewerItem);
+                });
+            }
+        }
+    } catch (error) {
+        console.error("Could not load Status interactions:", error);
+    }
+}
+
+async function recordStatusView(group, status) {
+    if (group.isMine || status.viewed) return;
+
+    try {
+        const response = await fetch(status.viewUrl, { method: "POST" });
+
+        if (response.ok) {
+            status.viewed = true;
+
+            const ring = document.querySelector(
+                '[data-status-member-id="' + group.memberId + '"]'
+            );
+
+            const allViewed = group.statuses.every(item => item.viewed);
+
+            if (ring) {
+                ring.classList.toggle("status-viewed", allViewed);
+                ring.classList.toggle("status-unviewed", !allViewed);
+            }
+        }
+    } catch (error) {
+        console.error("Could not record Status view:", error);
+    }
+}
+
+statusLikeButton.addEventListener("click", async () => {
+    const group = statusGroups[activeGroup];
+    const status = group && group.statuses[activeStatus];
+
+    if (!status) return;
+
+    try {
+        const response = await fetch(status.likeUrl, { method: "POST" });
+
+        if (response.ok) {
+            await loadStatusInteractions(status);
+        }
+    } catch (error) {
+        console.error("Could not update Status like:", error);
+    }
+});
+
+statusCommentForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const group = statusGroups[activeGroup];
+    const status = group && group.statuses[activeStatus];
+    const comment = statusCommentInput.value.trim();
+
+    if (!status || !comment) return;
+
+    if (comment.length > 2000) {
+        alert("Replies must be 2,000 characters or fewer.");
+        return;
+    }
+
+    const formData = new URLSearchParams();
+    formData.set("comment", comment);
+
+    try {
+        const response = await fetch(status.commentUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Could not send your reply.");
+            return;
+        }
+
+        statusCommentInput.value = "";
+        await loadStatusInteractions(status);
+    } catch (error) {
+        console.error("Could not send Status reply:", error);
+        alert("Could not send your reply. Please try again.");
+    }
+});
 
 function showStatus() {
     clearPlayback();
@@ -796,6 +1456,12 @@ function showStatus() {
 
     deleteForm.style.display = group.isMine ? "block" : "none";
     deleteForm.action = status.deleteUrl || "";
+
+    statusLikeButton.style.display = group.isMine ? "none" : "inline-block";
+    statusCommentForm.style.display = group.isMine ? "none" : "flex";
+
+    recordStatusView(group, status);
+    loadStatusInteractions(status);
 }
 
 function startProgress(fill) {
@@ -880,23 +1546,43 @@ function closeViewer() {
     document.body.style.overflow = "";
 }
 
-document.getElementById("openUploadButton").addEventListener("click", () => {
-    document.getElementById("uploadPanel").classList.add("open");
-});
-
-document.getElementById("myStatusButton").addEventListener("click", () => {
-    const ownGroup = statusGroups.findIndex(group => group.isMine);
-
-    if (ownGroup >= 0 && statusGroups[ownGroup].statuses.length) {
-        openGroup(ownGroup);
-    } else {
-        document.getElementById("uploadPanel").classList.toggle("open");
-    }
-});
-
+const uploadPanel = document.getElementById("uploadPanel");
 const mediaInput = document.getElementById("media_files");
 const captionGroup = document.getElementById("captionGroup");
 const captionInput = document.getElementById("caption");
+
+function openUpload() {
+    uploadPanel.classList.add("open");
+    uploadPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeUpload() {
+    uploadPanel.classList.remove("open");
+    mediaInput.value = "";
+    captionInput.value = "";
+    captionGroup.classList.remove("visible");
+}
+
+document.getElementById("openUploadButton").addEventListener("click", () => {
+    uploadPanel.classList.toggle("open");
+    if (uploadPanel.classList.contains("open")) {
+        uploadPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+});
+
+const myStatusButton = document.getElementById("myStatusButton");
+
+if (myStatusButton) {
+    myStatusButton.addEventListener("click", () => {
+        const ownGroup = statusGroups.findIndex(group => group.isMine);
+
+        if (ownGroup >= 0 && statusGroups[ownGroup].statuses.length) {
+            openGroup(ownGroup);
+        } else {
+            openUpload();
+        }
+    });
+}
 
 mediaInput.addEventListener("change", () => {
     const hasMedia = mediaInput.files.length > 0;
@@ -908,12 +1594,8 @@ mediaInput.addEventListener("change", () => {
     }
 });
 
-document.getElementById("cancelUpload").addEventListener("click", () => {
-    document.getElementById("uploadPanel").classList.remove("open");
-    mediaInput.value = "";
-    captionInput.value = "";
-    captionGroup.classList.remove("visible");
-});
+document.getElementById("cancelUpload").addEventListener("click", closeUpload);
+document.getElementById("cancelUploadSecondary").addEventListener("click", closeUpload);
 
 document.querySelectorAll("[data-open-group]").forEach(button => {
     button.addEventListener("click", () => {
@@ -936,7 +1618,6 @@ document.addEventListener("keydown", event => {
     if (event.key === "ArrowRight") nextStatus();
     if (event.key === "ArrowLeft") previousStatus();
 });
-
 </script>
 
 </body>

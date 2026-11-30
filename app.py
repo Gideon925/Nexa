@@ -18,7 +18,7 @@ from functools import wraps
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, session, abort, send_from_directory
+    url_for, flash, session, abort, send_from_directory, jsonify
 )
 
 from flask_sqlalchemy import SQLAlchemy
@@ -188,7 +188,8 @@ class User(db.Model):
 
     trial_ends_at = db.Column(
         db.DateTime,
-        default=lambda: datetime.utcnow() + timedelta(days=7)
+        nullable=True,
+        default=None
     )
 
     contact_sharing_enabled = db.Column(db.Boolean, default=False)
@@ -390,6 +391,42 @@ class Message(db.Model):
 
 
 # --------------------------------------------------
+# PRIVATE MESSAGE ATTACHMENT MODEL
+# --------------------------------------------------
+
+class MessageAttachment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    message_id = db.Column(
+        db.Integer,
+        db.ForeignKey("message.id"),
+        nullable=False
+    )
+
+    filename = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    media_type = db.Column(
+        db.String(30),
+        nullable=False,
+        default="audio"
+    )
+
+    duration_seconds = db.Column(
+        db.Integer,
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+
+# --------------------------------------------------
 # MEMBER BLOCK MODEL
 # --------------------------------------------------
 
@@ -475,6 +512,97 @@ class Status(db.Model):
 
     __table_args__ = (
         db.Index("ix_status_user_id", "user_id"),
+    )
+
+
+class StatusView(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    status_id = db.Column(
+        db.Integer,
+        db.ForeignKey("status.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    viewer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    viewed_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "status_id",
+            "viewer_id",
+            name="unique_status_viewer"
+        ),
+        db.Index("ix_status_view_viewer", "viewer_id"),
+    )
+
+
+
+class StatusLike(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    status_id = db.Column(
+        db.Integer,
+        db.ForeignKey("status.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "status_id",
+            "user_id",
+            name="unique_status_like"
+        ),
+        db.Index("ix_status_like_status", "status_id"),
+    )
+
+
+class StatusComment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    status_id = db.Column(
+        db.Integer,
+        db.ForeignKey("status.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    comment = db.Column(db.Text, nullable=False)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    __table_args__ = (
+        db.Index("ix_status_comment_status", "status_id"),
     )
 
 
@@ -726,37 +854,20 @@ def get_video_duration(file_path):
 
 
 def get_membership_status(user):
-    """Return the member's current trial or paid subscription status."""
-    now = datetime.utcnow()
-
-    subscription = Subscription.query.filter_by(user_id=user.id).first()
-
-    if (
-        subscription
-        and subscription.status == "active"
-        and subscription.current_period_end
-        and subscription.current_period_end > now
-    ):
-        expiry = subscription.current_period_end
-        membership_type = "paid"
-    elif user.trial_ends_at and user.trial_ends_at > now:
-        expiry = user.trial_ends_at
-        membership_type = "trial"
-    else:
+    """All email-verified Nexa members currently have free access."""
+    if user is None or not user.email_verified:
         return {
             "active": False,
-            "type": "expired",
+            "type": "unverified",
             "expires_at": None,
             "days_remaining": 0
         }
 
-    seconds_remaining = (expiry - now).total_seconds()
-
     return {
         "active": True,
-        "type": membership_type,
-        "expires_at": expiry,
-        "days_remaining": int((seconds_remaining + 86399) // 86400)
+        "type": "free",
+        "expires_at": None,
+        "days_remaining": 0
     }
 
 
@@ -1323,6 +1434,10 @@ def verify_email_otp():
 
     user.email_verified = True
     user.email_verified_at = datetime.utcnow()
+
+    # Start the 30-day free trial after successful email verification.
+    user.trial_ends_at = datetime.utcnow() + timedelta(days=30)
+
     user.email_verification_code_hash = None
     user.email_verification_expires_at = None
     user.email_verification_attempts = 0
@@ -1542,6 +1657,19 @@ def dashboard():
 # NEXA STATUS
 # --------------------------------------------------
 
+def delete_status_interactions(status_id):
+    """Remove all interaction records belonging to a Status."""
+    StatusView.query.filter_by(status_id=status_id).delete(
+        synchronize_session=False
+    )
+    StatusLike.query.filter_by(status_id=status_id).delete(
+        synchronize_session=False
+    )
+    StatusComment.query.filter_by(status_id=status_id).delete(
+        synchronize_session=False
+    )
+
+
 def cleanup_expired_statuses():
     """Delete expired Status records and their private media files."""
     now = datetime.utcnow()
@@ -1563,6 +1691,7 @@ def cleanup_expired_statuses():
                         "Could not delete expired Status media."
                     )
 
+        delete_status_interactions(status.id)
         db.session.delete(status)
 
     if expired_statuses:
@@ -1645,12 +1774,255 @@ def status_feed():
 
     status_groups = [own_group] + other_groups
 
+    viewed_status_ids = {
+        row[0]
+        for row in db.session.query(StatusView.status_id).filter_by(
+            viewer_id=current_user.id
+        ).all()
+    }
+
+    for group in status_groups:
+        group["all_viewed"] = bool(group["statuses"]) and all(
+            status.id in viewed_status_ids
+            for status in group["statuses"]
+        )
+
     return render_template(
         "status.html",
         user=current_user,
         status_groups=status_groups,
+        viewed_status_ids=viewed_status_ids,
         now=now
     )
+
+
+
+@app.route("/status/<int:status_id>/view", methods=["POST"])
+@login_required
+def record_status_view(status_id):
+    current_user = get_current_user()
+
+    if current_user is None:
+        abort(401)
+
+    status = db.session.get(Status, status_id)
+
+    if status is None or status.expires_at <= datetime.utcnow():
+        abort(404)
+
+    if status.user_id == current_user.id:
+        return "", 204
+
+    owner = db.session.get(User, status.user_id)
+
+    if owner is None or not owner.email_verified:
+        abort(404)
+
+    if members_blocked_either_way(current_user.id, status.user_id):
+        abort(404)
+
+    existing_view = StatusView.query.filter_by(
+        status_id=status.id,
+        viewer_id=current_user.id
+    ).first()
+
+    if existing_view is None:
+        db.session.add(
+            StatusView(
+                status_id=status.id,
+                viewer_id=current_user.id
+            )
+        )
+        db.session.commit()
+
+    return "", 204
+
+
+
+def get_accessible_status(status_id, current_user):
+    status = db.session.get(Status, status_id)
+
+    if status is None or status.expires_at <= datetime.utcnow():
+        abort(404)
+
+    owner = db.session.get(User, status.user_id)
+
+    if owner is None or not owner.email_verified:
+        abort(404)
+
+    if members_blocked_either_way(current_user.id, owner.id):
+        abort(404)
+
+    return status, owner
+
+
+@app.route("/status/<int:status_id>/interactions", methods=["GET"])
+@login_required
+def get_status_interactions(status_id):
+    current_user = get_current_user()
+
+    if current_user is None:
+        abort(401)
+
+    status, owner = get_accessible_status(status_id, current_user)
+
+    like_rows = (
+        db.session.query(StatusLike, User)
+        .join(User, User.id == StatusLike.user_id)
+        .filter(StatusLike.status_id == status.id)
+        .order_by(StatusLike.created_at.desc())
+        .all()
+    )
+
+    comment_rows = (
+        db.session.query(StatusComment, User)
+        .join(User, User.id == StatusComment.user_id)
+        .filter(StatusComment.status_id == status.id)
+        .order_by(StatusComment.created_at.asc())
+        .all()
+    )
+
+    viewers = []
+
+    if owner.id == current_user.id:
+        viewer_rows = (
+            db.session.query(StatusView, User)
+            .join(User, User.id == StatusView.viewer_id)
+            .filter(StatusView.status_id == status.id)
+            .order_by(StatusView.viewed_at.desc())
+            .all()
+        )
+
+        viewers = [
+            {
+                "name": member.full_name,
+                "viewed_at": view.viewed_at.strftime("%d %b, %I:%M %p")
+            }
+            for view, member in viewer_rows
+        ]
+
+    return jsonify({
+        "like_count": len(like_rows),
+        "liked_by_me": any(
+            like.user_id == current_user.id
+            for like, member in like_rows
+        ),
+        "likes": [
+            {"name": member.full_name}
+            for like, member in like_rows
+        ],
+        "comment_count": len(comment_rows),
+        "comments": [
+            {
+                "name": member.full_name,
+                "comment": comment.comment,
+                "created_at": comment.created_at.strftime("%d %b, %I:%M %p")
+            }
+            for comment, member in comment_rows
+        ],
+        "viewer_count": StatusView.query.filter_by(
+            status_id=status.id
+        ).count(),
+        "viewers": viewers,
+        "can_see_viewers": owner.id == current_user.id
+    })
+
+
+@app.route("/status/<int:status_id>/like", methods=["POST"])
+@login_required
+def toggle_status_like(status_id):
+    current_user = get_current_user()
+
+    if current_user is None:
+        abort(401)
+
+    status, owner = get_accessible_status(status_id, current_user)
+
+    existing_like = StatusLike.query.filter_by(
+        status_id=status.id,
+        user_id=current_user.id
+    ).first()
+
+    if existing_like:
+        db.session.delete(existing_like)
+        liked = False
+    else:
+        db.session.add(
+            StatusLike(
+                status_id=status.id,
+                user_id=current_user.id
+            )
+        )
+        liked = True
+
+    db.session.commit()
+
+    like_count = StatusLike.query.filter_by(
+        status_id=status.id
+    ).count()
+
+    return jsonify({
+        "liked": liked,
+        "like_count": like_count
+    })
+
+
+@app.route("/status/<int:status_id>/comment", methods=["POST"])
+@login_required
+@profile_complete_required
+@subscription_required
+def comment_on_status(status_id):
+    current_user = get_current_user()
+
+    if current_user is None:
+        abort(401)
+
+    status, owner = get_accessible_status(status_id, current_user)
+
+    if owner.id == current_user.id:
+        return jsonify({"error": "You cannot reply to your own status."}), 400
+
+    if not members_are_connected(current_user.id, owner.id):
+        return jsonify({
+            "error": "You must be connected to reply to this status."
+        }), 403
+
+    if members_have_blocked_each_other(current_user.id, owner.id):
+        abort(403)
+
+    reply_text = request.form.get("comment", "").strip()
+
+    if not reply_text:
+        return jsonify({"error": "Please enter a reply."}), 400
+
+    if len(reply_text) > 2000:
+        return jsonify({
+            "error": "Replies cannot exceed 2,000 characters."
+        }), 400
+
+    new_message = Message(
+        sender_id=current_user.id,
+        receiver_id=owner.id,
+        body=f"Replied to your status: {reply_text}"
+    )
+
+    new_notification = Notification(
+        user_id=owner.id,
+        actor_id=current_user.id,
+        notification_type="new_message",
+        message=f"{current_user.full_name} replied to your status.",
+        target_url=url_for("conversation", member_id=current_user.id),
+        is_read=False
+    )
+
+    db.session.add(new_message)
+    db.session.add(new_notification)
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "message": "Your reply was sent privately."
+    }), 201
 
 
 def send_admin_member_activity_notification(user, action, details):
@@ -1912,6 +2284,7 @@ def delete_status(status_id):
 
     deleted_media_type = status.media_type or "unknown"
 
+    delete_status_interactions(status.id)
     db.session.delete(status)
     db.session.commit()
 
@@ -2959,42 +3332,8 @@ def reject_connection_request(request_id):
 @app.route("/subscription")
 @login_required
 def subscription():
-    user = get_current_user()
-
-    if user is None:
-        session.clear()
-        return redirect(url_for("login"))
-
-    now = datetime.utcnow()
-
-    trial_ends_at = user.trial_ends_at
-
-    trial_active = bool(
-        trial_ends_at and trial_ends_at > now
-    )
-
-    trial_days_remaining = 0
-
-    if trial_active:
-        trial_days_remaining = max(
-            0,
-            (trial_ends_at - now).days
-        )
-
-    current_subscription = Subscription.query.filter_by(
-        user_id=user.id
-    ).first()
-
-    return render_template(
-        "subscription.html",
-        user=user,
-        trial_active=trial_active,
-        trial_days_remaining=trial_days_remaining,
-        trial_ends_at=trial_ends_at,
-        plans=SUBSCRIPTION_PLANS,
-        current_subscription=current_subscription,
-        paystack_mode=PAYSTACK_MODE
-    )
+    flash("Nexa is currently free. No subscription or payment is required.", "success")
+    return redirect(url_for("dashboard"))
 
 
 # --------------------------------------------------
@@ -3004,111 +3343,8 @@ def subscription():
 @app.route("/payment/initialize/<plan_code>", methods=["POST"])
 @login_required
 def initialize_payment(plan_code):
-    user = get_current_user()
-
-    if user is None:
-        session.clear()
-        return redirect(url_for("login"))
-
-    plan = SUBSCRIPTION_PLANS.get(plan_code)
-
-    if plan is None:
-        flash("Please select a valid subscription plan.", "error")
-        return redirect(url_for("subscription"))
-
-    if not PAYSTACK_SECRET_KEY:
-        flash(
-            "Paystack is not configured. Please check your environment settings.",
-            "error"
-        )
-        return redirect(url_for("subscription"))
-
-    if PAYSTACK_MODE != "test":
-        flash(
-            "This application is currently configured for test payments only.",
-            "error"
-        )
-        return redirect(url_for("subscription"))
-
-    reference = "NEXA-" + uuid.uuid4().hex
-
-    purpose = {
-        "1_month": "subscription_1_month",
-        "5_months": "subscription_5_months",
-        "12_months": "subscription_12_months"
-    }[plan_code]
-
-    payment = Payment(
-        user_id=user.id,
-        reference=reference,
-        purpose=purpose,
-        amount_kobo=plan["amount"],
-        currency="NGN",
-        status="pending"
-    )
-
-    db.session.add(payment)
-    db.session.commit()
-
-    callback_url = os.environ.get(
-        "PAYSTACK_CALLBACK_URL",
-        url_for("payment_callback", _external=True)
-    )
-
-    payload = {
-        "email": user.email,
-        "amount": plan["amount"],
-        "currency": "NGN",
-        "reference": reference,
-        "callback_url": callback_url,
-        "metadata": {
-            "user_id": user.id,
-            "purpose": purpose,
-            "plan_name": plan["name"]
-        }
-    }
-
-    try:
-        response = requests.post(
-            f"{PAYSTACK_BASE_URL}/transaction/initialize",
-            json=payload,
-            headers={
-                "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
-                "Content-Type": "application/json"
-            },
-            timeout=30
-        )
-
-        response.raise_for_status()
-        result = response.json()
-
-        if not result.get("status"):
-            payment.status = "failed"
-            db.session.commit()
-
-            flash(
-                "Paystack could not initialize this payment.",
-                "error"
-            )
-
-            return redirect(url_for("subscription"))
-
-        authorization_url = result["data"]["authorization_url"]
-
-        return redirect(authorization_url)
-
-    except requests.RequestException:
-        payment.status = "failed"
-        db.session.commit()
-
-        app.logger.exception("Paystack initialization failed.")
-
-        flash(
-            "Unable to connect to Paystack. Please try again.",
-            "error"
-        )
-
-        return redirect(url_for("subscription"))
+    flash("Nexa is currently free. No payment is required.", "info")
+    return redirect(url_for("dashboard"))
 
 
 # --------------------------------------------------
@@ -3139,7 +3375,7 @@ def initialize_contact_unlock(profile_owner_id):
 
     if get_membership_status(buyer)["active"]:
         flash(
-            "Your active Nexa membership already includes access to shared phone numbers.",
+            "Free Nexa membership includes access to shared phone numbers when a member enables contact sharing.",
             "info"
         )
         return redirect(url_for("member_profile", user_id=owner.id))
