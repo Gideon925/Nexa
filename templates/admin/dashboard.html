@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexa Super Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f6f3fc;
+            color: #261747;
+        }
+
+        header {
+            background: #29134f;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h1 { margin: 0; font-size: 24px; }
+        header span { color: #d5c1ff; font-size: 13px; }
+
+        .logout button {
+            background: white;
+            color: #4d2495;
+            border: 0;
+            padding: 10px 17px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        main { width: 90%; max-width: 1250px; margin: 35px auto; }
+        .welcome { margin-bottom: 25px; }
+        .welcome h2 { margin-bottom: 7px; }
+        .welcome p { color: #777; margin-top: 0; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .stat {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(40, 20, 75, .06);
+        }
+
+        .stat p { color: #777; margin: 0 0 13px; font-size: 14px; }
+        .stat h3 { margin: 0; font-size: 30px; color: #7138d5; }
+
+        .section {
+            background: white;
+            padding: 24px;
+            margin-top: 28px;
+            border-radius: 13px;
+            box-shadow: 0 5px 20px rgba(40, 20, 75, .06);
+            overflow-x: auto;
+        }
+
+        .section h2 { margin-top: 0; font-size: 20px; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th { color: #765d9e; background: #faf8ff; }
+
+        .member-link {
+            color: #7138d5;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .member-link:hover { text-decoration: underline; }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .approved { background: #e5f7ec; color: #18743b; }
+        .pending { background: #fff3d8; color: #936000; }
+        .suspended { background: #ffe5e5; color: #a32222; }
+        .unverified { background: #eee; color: #555; }
+
+        .empty { color: #888; font-size: 14px; }
+
+        .section-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .view-all {
+            color: #7138d5;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        @media(max-width: 600px) {
+            main { width: 92%; margin-top: 24px; }
+            header { padding: 18px 4%; }
+            header h1 { font-size: 20px; }
+            .section { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <div>
+        <h1>NEXA SUPER ADMIN</h1>
+        <span>Private platform management</span>
+    </div>
+
+    <form class="logout" method="POST" action="{{ url_for('admin_logout') }}">
+        <button type="submit">Sign Out</button>
+    </form>
+</header>
+
+<main>
+    <div class="welcome">
+        <h2>Platform Overview</h2>
+        <p>Monitor Nexa membership, account approvals and platform activity.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Total Registered Members</p>
+            <h3>{{ total_members }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Verified Members</p>
+            <h3>{{ verified_members }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Pending Approvals</p>
+            <h3>{{ pending_approvals }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Approved Members</p>
+            <h3>{{ approved_members }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Suspended Members</p>
+            <h3>{{ suspended_members }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Pending Payments</p>
+            <h3>{{ pending_payments }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Pending Reports</p>
+            <h3>{{ pending_reports }}</h3>
+        </div>
+
+        <div class="stat">
+            <p>Active Statuses</p>
+            <h3>{{ active_statuses }}</h3>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="section-top">
+            <h2>Recently Registered Members</h2>
+            <a class="view-all" href="{{ url_for('admin_members') }}">View All Members</a>
+        </div>
+
+        {% if latest_members %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Member ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Email Verification</th>
+                    <th>Account Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for member in latest_members %}
+                <tr>
+                    <td>{{ member.id }}</td>
+                    <td>
+                        <a class="member-link"
+                           href="{{ url_for('admin_member_detail', member_id=member.id) }}">
+                            {{ member.full_name }}
+                        </a>
+                    </td>
+                    <td>{{ member.email }}</td>
+                    <td>
+                        {% if member.email_verified %}
+                            <span class="status approved">Verified</span>
+                        {% else %}
+                            <span class="status unverified">Not verified</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if member.is_suspended %}
+                            <span class="status suspended">Suspended</span>
+                        {% elif member.is_approved %}
+                            <span class="status approved">Approved</span>
+                        {% else %}
+                            <span class="status pending">Pending approval</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="empty">No members registered yet.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

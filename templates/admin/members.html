@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Management | Nexa</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f6f3fc;
+            color: #261747;
+        }
+        header {
+            background: #29134f;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 { margin: 0; font-size: 23px; }
+        header a { color: white; text-decoration: none; }
+        main { width: 92%; max-width: 1250px; margin: 30px auto; }
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(40,20,75,.06);
+        }
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        input, select, button {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input { flex: 1; min-width: 200px; }
+        button {
+            background: #7138d5;
+            color: white;
+            border: 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        th, td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 14px;
+        }
+        th { background: #faf8ff; color: #765d9e; }
+        .member-link {
+            color: #7138d5;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .member-link:hover { text-decoration: underline; }
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .approved { background: #e5f7ec; color: #18743b; }
+        .pending { background: #fff3d8; color: #936000; }
+        .suspended { background: #ffe5e5; color: #a32222; }
+        .unverified { background: #eee; color: #555; }
+        .empty { color: #777; padding: 20px 0; }
+        @media(max-width:600px) {
+            .panel { padding: 16px; }
+            header { padding: 18px 4%; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>NEXA MEMBER MANAGEMENT</h1>
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>All Members</h2>
+        <p>Search members and review their account status.</p>
+
+        <form class="filters" method="GET">
+            <input
+                type="search"
+                name="q"
+                placeholder="Search name, email, phone or member ID"
+                value="{{ search }}"
+            >
+
+            <select name="status">
+                <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Members</option>
+                <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending Approval</option>
+                <option value="approved" {% if selected_status == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="suspended" {% if selected_status == 'suspended' %}selected{% endif %}>Suspended</option>
+                <option value="unverified" {% if selected_status == 'unverified' %}selected{% endif %}>Email Not Verified</option>
+            </select>
+
+            <button type="submit">Search Members</button>
+        </form>
+
+        <p><strong>{{ members|length }}</strong> member(s) found.</p>
+
+        {% if members %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Email Verification</th>
+                        <th>Account Status</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.id }}</td>
+                        <td>
+                            <a class="member-link"
+                               href="{{ url_for('admin_member_detail', member_id=member.id) }}">
+                                {{ member.full_name }}
+                            </a>
+                        </td>
+                        <td>{{ member.email }}</td>
+                        <td>{{ member.phone }}</td>
+                        <td>
+                            {% if member.email_verified %}
+                                <span class="status approved">Verified</span>
+                            {% else %}
+                                <span class="status unverified">Not verified</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if member.is_suspended %}
+                                <span class="status suspended">Suspended</span>
+                            {% elif member.is_approved %}
+                                <span class="status approved">Approved</span>
+                            {% else %}
+                                <span class="status pending">Pending approval</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if member.created_at %}
+                                {{ member.created_at.strftime('%d %b %Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty">No members match your search.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

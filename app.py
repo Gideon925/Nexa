@@ -123,7 +123,12 @@ os.makedirs(STATUS_UPLOAD_FOLDER, exist_ok=True)
 
 STATUS_MAX_FILE_SIZE = 25 * 1024 * 1024
 STATUS_MAX_VIDEO_DURATION = 12
+# Private storage for voice messages.
+VOICE_UPLOAD_FOLDER = os.path.join(app.instance_path, "voice_uploads")
+os.makedirs(VOICE_UPLOAD_FOLDER, exist_ok=True)
 
+VOICE_MAX_FILE_SIZE = 8 * 1024 * 1024
+VOICE_MAX_DURATION = 120
 db = SQLAlchemy(app)
 
 
@@ -162,6 +167,24 @@ SUBSCRIPTION_PLANS = {
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+
+    is_admin = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+    is_approved = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+    is_suspended = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+    suspension_reason = db.Column(db.String(500), nullable=True)
+    suspended_at = db.Column(db.DateTime, nullable=True)
 
     full_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(150), unique=True, nullable=False)
@@ -206,6 +229,42 @@ class User(db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+# --------------------------------------------------
+# NEXA SUPER ADMIN MODEL
+# --------------------------------------------------
+
+class Admin(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    phone = db.Column(
+        db.String(30),
+        unique=True,
+        nullable=False
+    )
+
+    password_hash = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    is_active = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
 
 
 # --------------------------------------------------
@@ -704,6 +763,14 @@ def login_required(function):
         if not user.email_verified and function.__name__ != "logout":
             return redirect(url_for("verification_pending"))
 
+        if user.is_suspended and function.__name__ != "logout":
+            session.clear()
+            flash("Your Nexa account has been suspended. Contact support.", "error")
+            return redirect(url_for("login"))
+
+        if not user.is_approved and function.__name__ != "logout":
+            return redirect(url_for("approval_pending"))
+
         return function(*args, **kwargs)
 
     return wrapper
@@ -853,22 +920,37 @@ def get_video_duration(file_path):
         return None
 
 
-def get_membership_status(user):
-    """All email-verified Nexa members currently have free access."""
-    if user is None or not user.email_verified:
-        return {
-            "active": False,
-            "type": "unverified",
-            "expires_at": None,
-            "days_remaining": 0
-        }
+def get_audio_duration(file_path):
+    """Measure voice recording duration using FFprobe."""
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe",
+                "-v", "error",
+                "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1",
+                file_path
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15
+        )
 
-    return {
-        "active": True,
-        "type": "free",
-        "expires_at": None,
-        "days_remaining": 0
-    }
+        duration = float(result.stdout.strip())
+
+        if not math.isfinite(duration) or duration <= 0:
+            return None
+
+        return duration
+
+    except (
+        subprocess.SubprocessError,
+        FileNotFoundError,
+        ValueError,
+        OSError
+    ):
+        return None
 
 
 def subscription_required(function):
@@ -1243,7 +1325,9 @@ def register():
                 connection_preference=connection_preference,
                 profile_photo=photo_filename,
                 contact_sharing_enabled=False,
-                email_verified=False
+                email_verified=False,
+                is_approved=False,
+                is_suspended=False
             )
 
             user.set_password(password)
@@ -1481,6 +1565,11 @@ def resend_verification():
     return redirect(url_for("verification_pending"))
 
 
+@app.route("/approval-pending")
+def approval_pending():
+    return render_template("approval_pending.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -1496,6 +1585,14 @@ def login():
                 flash("Please verify your email before signing in.", "warning")
                 return redirect(url_for("verification_pending"))
 
+            if user.is_suspended:
+                flash("Your Nexa account has been suspended. Contact support.", "error")
+                return redirect(url_for("login"))
+
+            if not user.is_approved:
+                flash("Your email is verified, but your account is awaiting Super Admin approval.", "warning")
+                return redirect(url_for("approval_pending"))
+
             session.clear()
             session["user_id"] = user.id
 
@@ -1507,7 +1604,566 @@ def login():
     return render_template("auth/login.html")
 
 
+
 # --------------------------------------------------
+# NEXA SUPER ADMIN AUTHENTICATION
+# --------------------------------------------------
+
+def get_current_admin():
+    admin_id = session.get("admin_id")
+
+    if not admin_id:
+        return None
+
+    return db.session.get(Admin, admin_id)
+
+
+def admin_login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        admin = get_current_admin()
+
+        if not admin or not admin.is_active:
+            session.pop("admin_id", None)
+            flash("Please sign in as an administrator.", "warning")
+            return redirect(url_for("admin_login"))
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+
+        admin = Admin.query.filter_by(phone=phone).first()
+
+        if admin and admin.is_active and admin.check_password(password):
+            session.clear()
+            session["admin_id"] = admin.id
+
+            flash("Welcome to the Nexa Super Admin dashboard.", "success")
+            return redirect(url_for("admin_dashboard"))
+
+        flash("Invalid administrator phone number or password.", "error")
+
+    return render_template("admin/login.html")
+
+
+@app.route("/admin/logout", methods=["POST"])
+@admin_login_required
+def admin_logout():
+    session.clear()
+    flash("You have been signed out of the admin dashboard.", "success")
+    return redirect(url_for("admin_login"))
+
+
+
+@app.route("/admin/dashboard")
+@admin_login_required
+def admin_dashboard():
+    total_members = User.query.count()
+
+    verified_members = User.query.filter_by(
+        email_verified=True
+    ).count()
+
+    pending_approvals = User.query.filter_by(
+        is_approved=False,
+        is_suspended=False
+    ).count()
+
+    approved_members = User.query.filter_by(
+        is_approved=True,
+        is_suspended=False
+    ).count()
+
+    suspended_members = User.query.filter_by(
+        is_suspended=True
+    ).count()
+
+    pending_payments = Payment.query.filter_by(
+        status="pending"
+    ).count()
+
+    pending_reports = MemberReport.query.filter_by(
+        status="pending"
+    ).count()
+
+    active_statuses = Status.query.filter(
+        Status.expires_at > datetime.utcnow()
+    ).count()
+
+    latest_members = User.query.order_by(
+        User.created_at.desc()
+    ).limit(10).all()
+
+    return render_template(
+        "admin/dashboard.html",
+        total_members=total_members,
+        verified_members=verified_members,
+        pending_approvals=pending_approvals,
+        approved_members=approved_members,
+        suspended_members=suspended_members,
+        pending_payments=pending_payments,
+        pending_reports=pending_reports,
+        active_statuses=active_statuses,
+        latest_members=latest_members
+    )
+
+
+# --------------------------------------------------
+
+@app.route("/admin/members")
+@admin_login_required
+def admin_members():
+    search = request.args.get("q", "").strip()
+    status = request.args.get("status", "all")
+
+    query = User.query
+
+    if search:
+        pattern = f"%{search}%"
+        conditions = (
+            User.full_name.ilike(pattern)
+            | User.email.ilike(pattern)
+            | User.phone.ilike(pattern)
+        )
+
+        if search.isdigit():
+            conditions = conditions | (User.id == int(search))
+
+        query = query.filter(conditions)
+
+    if status == "pending":
+        query = query.filter_by(
+            is_approved=False,
+            is_suspended=False
+        )
+    elif status == "approved":
+        query = query.filter_by(
+            is_approved=True,
+            is_suspended=False
+        )
+    elif status == "suspended":
+        query = query.filter_by(is_suspended=True)
+    elif status == "unverified":
+        query = query.filter_by(email_verified=False)
+
+    members = query.order_by(User.created_at.desc()).all()
+
+    return render_template(
+        "admin/members.html",
+        members=members,
+        search=search,
+        selected_status=status
+    )
+
+
+# --------------------------------------------------
+# SUPER ADMIN: INDIVIDUAL MEMBER PROFILE
+# --------------------------------------------------
+
+@app.route("/admin/members/<int:member_id>")
+@admin_login_required
+def admin_member_detail(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    # Payment history
+    payments = Payment.query.filter(
+        Payment.user_id == member.id
+    ).order_by(
+        Payment.created_at.desc()
+    ).all()
+
+    # Subscription information
+    subscription = Subscription.query.filter_by(
+        user_id=member.id
+    ).first()
+
+    # Uploaded statuses
+    statuses = Status.query.filter_by(
+        user_id=member.id
+    ).order_by(
+        Status.uploaded_at.desc()
+    ).all()
+
+    # Reports submitted against this member
+    reports_against = MemberReport.query.filter_by(
+        reported_user_id=member.id
+    ).order_by(
+        MemberReport.created_at.desc()
+    ).all()
+
+    # Reports submitted by this member
+    reports_submitted = MemberReport.query.filter_by(
+        reporter_id=member.id
+    ).order_by(
+        MemberReport.created_at.desc()
+    ).all()
+
+    # Connection requests sent and received
+    requests_sent = ConnectionRequest.query.filter_by(
+        sender_id=member.id
+    ).order_by(
+        ConnectionRequest.created_at.desc()
+    ).all()
+
+    requests_received = ConnectionRequest.query.filter_by(
+        receiver_id=member.id
+    ).order_by(
+        ConnectionRequest.created_at.desc()
+    ).all()
+
+    # Message activity counts only.
+    # Private message contents are never displayed here.
+    messages_sent = Message.query.filter_by(
+        sender_id=member.id
+    ).count()
+
+    messages_received = Message.query.filter_by(
+        receiver_id=member.id
+    ).count()
+
+    # Status engagement
+    statuses_uploaded = len(statuses)
+
+    status_likes_received = db.session.query(
+        StatusLike
+    ).join(
+        Status,
+        StatusLike.status_id == Status.id
+    ).filter(
+        Status.user_id == member.id
+    ).count()
+
+    status_comments_received = db.session.query(
+        StatusComment
+    ).join(
+        Status,
+        StatusComment.status_id == Status.id
+    ).filter(
+        Status.user_id == member.id
+    ).count()
+
+    status_views_received = db.session.query(
+        StatusView
+    ).join(
+        Status,
+        StatusView.status_id == Status.id
+    ).filter(
+        Status.user_id == member.id
+    ).count()
+
+    return render_template(
+        "admin/member_detail.html",
+        member=member,
+        payments=payments,
+        subscription=subscription,
+        statuses=statuses,
+        reports_against=reports_against,
+        reports_submitted=reports_submitted,
+        requests_sent=requests_sent,
+        requests_received=requests_received,
+        messages_sent=messages_sent,
+        messages_received=messages_received,
+        statuses_uploaded=statuses_uploaded,
+        status_likes_received=status_likes_received,
+        status_comments_received=status_comments_received,
+        status_views_received=status_views_received
+
+    )
+
+# --------------------------------------------------
+# SUPER ADMIN: MEMBER ACCOUNT CONTROLS
+# --------------------------------------------------
+
+@app.route("/admin/members/<int:member_id>/approve", methods=["POST"])
+@admin_login_required
+def admin_approve_member(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    if not member.email_verified:
+        flash("You cannot approve an unverified email address.", "error")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    if member.is_suspended:
+        flash("Reactivate this member before approving the account.", "warning")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    member.is_approved = True
+    db.session.commit()
+
+    flash(f"{member.full_name}'s account has been approved.", "success")
+    return redirect(url_for("admin_member_detail", member_id=member.id))
+
+
+@app.route("/admin/members/<int:member_id>/suspend", methods=["POST"])
+@admin_login_required
+def admin_suspend_member(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    reason = request.form.get("reason", "").strip()
+
+    if not reason:
+        flash("Please provide a suspension reason.", "error")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    member.is_suspended = True
+    member.is_approved = False
+    member.suspension_reason = reason[:500]
+    member.suspended_at = datetime.utcnow()
+
+    db.session.commit()
+
+    flash(f"{member.full_name}'s account has been suspended.", "success")
+    return redirect(url_for("admin_member_detail", member_id=member.id))
+
+
+@app.route("/admin/members/<int:member_id>/reactivate", methods=["POST"])
+@admin_login_required
+def admin_reactivate_member(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    member.is_suspended = False
+    member.is_approved = True
+    member.suspension_reason = None
+    member.suspended_at = None
+
+    db.session.commit()
+
+    flash(f"{member.full_name}'s account has been reactivated.", "success")
+    return redirect(url_for("admin_member_detail", member_id=member.id))
+
+
+@app.route("/admin/members/<int:member_id>/delete", methods=["POST"])
+@admin_login_required
+def admin_delete_member(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    confirmation = request.form.get("confirmation", "").strip()
+
+    if confirmation != member.full_name:
+        flash(
+            "The member's full name did not match. No account was deleted.",
+            "error"
+        )
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    member_id_to_delete = member.id
+    member_name = member.full_name
+
+    try:
+        # Collect the member's profile photo.
+        profile_photo_path = None
+
+        if member.profile_photo:
+            profile_photo_path = os.path.join(
+                UPLOAD_FOLDER,
+                os.path.basename(member.profile_photo)
+            )
+
+        # Collect all statuses and their media files.
+        statuses = Status.query.filter_by(user_id=member.id).all()
+        status_file_paths = []
+
+        for status in statuses:
+            if status.filename:
+                status_file_paths.append(
+                    os.path.join(
+                        STATUS_UPLOAD_FOLDER,
+                        os.path.basename(status.filename)
+                    )
+                )
+
+            delete_status_interactions(status.id)
+
+        # Collect the member's voice attachments.
+        member_messages = Message.query.filter(
+            or_(
+                Message.sender_id == member.id,
+                Message.receiver_id == member.id
+            )
+        ).all()
+
+        message_ids = [message.id for message in member_messages]
+
+        voice_file_paths = []
+
+        if message_ids:
+            attachments = MessageAttachment.query.filter(
+                MessageAttachment.message_id.in_(message_ids)
+            ).all()
+
+            for attachment in attachments:
+                if attachment.filename:
+                    voice_file_paths.append(
+                        os.path.join(
+                            VOICE_UPLOAD_FOLDER,
+                            os.path.basename(attachment.filename)
+                        )
+                    )
+
+            MessageAttachment.query.filter(
+                MessageAttachment.message_id.in_(message_ids)
+            ).delete(synchronize_session=False)
+
+        # Remove reports submitted by or against this member.
+        MemberReport.query.filter(
+            or_(
+                MemberReport.reporter_id == member.id,
+                MemberReport.reported_user_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        # Remove connections.
+        ConnectionRequest.query.filter(
+            or_(
+                ConnectionRequest.sender_id == member.id,
+                ConnectionRequest.receiver_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        # Remove blocks.
+        MemberBlock.query.filter(
+            or_(
+                MemberBlock.blocker_id == member.id,
+                MemberBlock.blocked_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        # Remove notifications.
+        Notification.query.filter(
+            or_(
+                Notification.user_id == member.id,
+                Notification.actor_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        # Remove payments and associated contact unlocks.
+                # Remove payments where the member is the payer or target.
+        affected_payments = Payment.query.filter(
+            or_(
+                Payment.user_id == member.id,
+                Payment.target_user_id == member.id
+            )
+        ).all()
+
+        payment_ids = [payment.id for payment in affected_payments]
+
+        if payment_ids:
+            ContactUnlock.query.filter(
+                ContactUnlock.payment_id.in_(payment_ids)
+            ).delete(synchronize_session=False)
+
+        ContactUnlock.query.filter(
+            or_(
+                ContactUnlock.buyer_id == member.id,
+                ContactUnlock.profile_owner_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        Payment.query.filter(
+            or_(
+                Payment.user_id == member.id,
+                Payment.target_user_id == member.id
+            )
+        ).delete(synchronize_session=False)
+        # Remove any subscription.
+        Subscription.query.filter_by(user_id=member.id).delete(
+            synchronize_session=False
+        )
+
+        # Remove messages involving this member.
+        Message.query.filter(
+            or_(
+                Message.sender_id == member.id,
+                Message.receiver_id == member.id
+            )
+        ).delete(synchronize_session=False)
+
+        # Remove status records.
+        Status.query.filter_by(user_id=member.id).delete(
+            synchronize_session=False
+        )
+
+        # Remove any remaining interactions made by this member.
+        StatusView.query.filter_by(viewer_id=member.id).delete(
+            synchronize_session=False
+        )
+
+        StatusLike.query.filter_by(user_id=member.id).delete(
+            synchronize_session=False
+        )
+
+        StatusComment.query.filter_by(user_id=member.id).delete(
+            synchronize_session=False
+        )
+
+        # Finally remove the member.
+        db.session.delete(member)
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception(
+            "Could not delete member ID %s.",
+            member_id_to_delete
+        )
+        flash("Member deletion failed. No changes were committed.", "error")
+        return redirect(
+            url_for("admin_member_detail", member_id=member_id_to_delete)
+        )
+
+    # Delete uploaded files after the database transaction succeeds.
+    files_to_delete = (
+        [profile_photo_path]
+        + status_file_paths
+        + voice_file_paths
+    )
+
+    for file_path in files_to_delete:
+        if file_path and os.path.isfile(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                app.logger.exception(
+                    "Could not remove member media file: %s",
+                    file_path
+                )
+
+    app.logger.warning(
+        "Super Admin ID %s permanently deleted member ID %s (%s).",
+        session.get("admin_id"),
+        member_id_to_delete,
+        member_name
+    )
+
+    flash(f"{member_name}'s account has been permanently deleted.", "success")
+    return redirect(url_for("admin_members"))
 # PASSWORD RESET
 # --------------------------------------------------
 
@@ -3719,6 +4375,31 @@ with app.app_context():
         }
 
         migrations = {
+            "is_admin": (
+                "ALTER TABLE user "
+                "ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0"
+            ),
+
+            "is_approved": (
+                "ALTER TABLE user "
+                "ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 1"
+            ),
+
+            "is_suspended": (
+                "ALTER TABLE user "
+                "ADD COLUMN is_suspended BOOLEAN NOT NULL DEFAULT 0"
+            ),
+
+            "suspension_reason": (
+                "ALTER TABLE user "
+                "ADD COLUMN suspension_reason VARCHAR(500)"
+            ),
+
+            "suspended_at": (
+                "ALTER TABLE user "
+                "ADD COLUMN suspended_at DATETIME"
+            ),
+
             "password_reset_token_hash": (
                 "ALTER TABLE user "
                 "ADD COLUMN password_reset_token_hash VARCHAR(64)"
