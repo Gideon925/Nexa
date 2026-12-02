@@ -967,6 +967,37 @@ def get_audio_duration(file_path):
         return None
 
 
+def get_membership_status(user):
+    """Keep Nexa free while preserving recognition of active paid subscriptions."""
+    now = datetime.utcnow()
+
+    subscription = Subscription.query.filter_by(user_id=user.id).first()
+
+    if (
+        subscription
+        and subscription.status == "active"
+        and subscription.current_period_end
+        and subscription.current_period_end > now
+    ):
+        days_remaining = max(
+            1,
+            math.ceil(
+                (subscription.current_period_end - now).total_seconds() / 86400
+            )
+        )
+        return {
+            "active": True,
+            "type": "paid",
+            "days_remaining": days_remaining,
+        }
+
+    return {
+        "active": True,
+        "type": "free",
+        "days_remaining": 0,
+    }
+
+
 def subscription_required(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
