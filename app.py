@@ -24,7 +24,7 @@ from flask import (
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-from sqlalchemy import text, and_, or_
+from sqlalchemy import text, and_, or_, inspect as sqlalchemy_inspect
 from PIL import Image
 
 
@@ -40,7 +40,21 @@ app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY", "development-key-change-before-deployment"
 )
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///nexa.db"
+database_url = os.environ.get("DATABASE_URL", "").strip()
+
+if database_url:
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+else:
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///nexa.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["MAX_CONTENT_LENGTH"] = 27 * 1024 * 1024
 
@@ -4368,26 +4382,24 @@ with app.app_context():
     with db.engine.begin() as connection:
 
         columns = {
-            row[1]
-            for row in connection.execute(
-                text("PRAGMA table_info(user)")
-            ).fetchall()
+            column["name"]
+            for column in sqlalchemy_inspect(connection).get_columns("user")
         }
 
         migrations = {
             "is_admin": (
                 "ALTER TABLE user "
-                "ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0"
+                "ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "is_approved": (
                 "ALTER TABLE user "
-                "ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 1"
+                "ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT TRUE"
             ),
 
             "is_suspended": (
                 "ALTER TABLE user "
-                "ADD COLUMN is_suspended BOOLEAN NOT NULL DEFAULT 0"
+                "ADD COLUMN is_suspended BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "suspension_reason": (
@@ -4397,7 +4409,7 @@ with app.app_context():
 
             "suspended_at": (
                 "ALTER TABLE user "
-                "ADD COLUMN suspended_at DATETIME"
+                "ADD COLUMN suspended_at TIMESTAMP"
             ),
 
             "password_reset_token_hash": (
@@ -4407,12 +4419,12 @@ with app.app_context():
 
             "email_verified": (
                 "ALTER TABLE user "
-                "ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT 0"
+                "ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "email_verified_at": (
                 "ALTER TABLE user "
-                "ADD COLUMN email_verified_at DATETIME"
+                "ADD COLUMN email_verified_at TIMESTAMP"
             ),
 
             "email_verification_code_hash": (
@@ -4422,7 +4434,7 @@ with app.app_context():
 
             "email_verification_expires_at": (
                 "ALTER TABLE user "
-                "ADD COLUMN email_verification_expires_at DATETIME"
+                "ADD COLUMN email_verification_expires_at TIMESTAMP"
             ),
 
             "email_verification_attempts": (
@@ -4469,10 +4481,8 @@ with app.app_context():
 
         # Safely add media_type to an existing Status table.
         status_columns = {
-            row[1]
-            for row in connection.execute(
-                text("PRAGMA table_info(status)")
-            ).fetchall()
+            column["name"]
+            for column in sqlalchemy_inspect(connection).get_columns("status")
         }
 
         if "media_type" not in status_columns:

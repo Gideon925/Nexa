@@ -18,3 +18,4 @@ urllib3==2.8.0
 Werkzeug==3.1.9
 WTForms==3.3.2
 gunicorn
+psycopg[binary]==3.3.9
