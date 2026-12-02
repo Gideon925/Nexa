@@ -103,6 +103,7 @@ a {
 
                 <form method="POST"
                       action="{{ url_for('unblock_member', user_id=member.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="back"
                             style="border:0;cursor:pointer;">
                         Unblock Member
@@ -127,6 +128,7 @@ a {
 
                     <form method="POST"
                           action="{{ url_for('send_connection_request', receiver_id=member.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="back"
                                 style="border:0;cursor:pointer;">
                             Send Connection Request
@@ -205,6 +207,7 @@ a {
 
                 <form method="POST"
                       action="{{ url_for('initialize_contact_unlock', profile_owner_id=member.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="back" style="border:0;cursor:pointer;">
                         Unlock Phone Number Again — ₦800
                     </button>
@@ -259,6 +262,7 @@ a {
 
             <form method="POST"
                   action="{{ url_for('initialize_contact_unlock', profile_owner_id=member.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="back" style="border:0;cursor:pointer;">
                     Unlock Phone Number — ₦800
                 </button>
@@ -272,6 +276,7 @@ a {
             <form method="POST"
                   action="{{ url_for('block_member', user_id=member.id) }}"
                   onsubmit="return confirm('Are you sure you want to block this member?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit"
                         style="padding:12px 18px;background:#a32626;color:white;border:0;border-radius:7px;cursor:pointer;">
                     Block Member
@@ -285,6 +290,7 @@ a {
 
             <form method="POST"
                   action="{{ url_for('report_member', user_id=member.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label for="reason">Reason for report</label>
 

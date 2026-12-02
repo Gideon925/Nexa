@@ -246,6 +246,7 @@
             <form method="POST"
                   action="{{ url_for('admin_approve_member', member_id=member.id) }}"
                   onsubmit="return confirm('Approve this member?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="approve-btn">Approve Member</button>
             </form>
             {% endif %}
@@ -254,12 +255,14 @@
             <form method="POST"
                   action="{{ url_for('admin_reactivate_member', member_id=member.id) }}"
                   onsubmit="return confirm('Reactivate this member?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="reactivate-btn">Reactivate Member</button>
             </form>
             {% elif member.is_approved %}
             <form method="POST"
                   action="{{ url_for('admin_suspend_member', member_id=member.id) }}"
                   onsubmit="return confirm('Suspend this member?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input
                     type="text"
                     name="reason"
@@ -274,6 +277,7 @@
             <form method="POST"
                   action="{{ url_for('admin_delete_member', member_id=member.id) }}"
                   onsubmit="return confirm('PERMANENTLY DELETE this member and their associated data? This cannot be undone.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <input
                     type="text"

@@ -4,3 +4,10 @@ __pycache__/
 .env
 instance/
 static/uploads/
+# Local secrets and backup files
+.env.*
+*.backup*
+*.before-*
+*.save.*
+*.bak
+*.before_*

@@ -129,6 +129,7 @@ button {
                         <form
                             method="POST"
                             action="{{ url_for('accept_connection_request', request_id=item.request.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <button class="accept" type="submit">
                                 Accept
@@ -139,6 +140,7 @@ button {
                         <form
                             method="POST"
                             action="{{ url_for('reject_connection_request', request_id=item.request.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <button class="reject" type="submit">
                                 Reject

@@ -203,6 +203,7 @@ button:hover, .back:hover {
 
                     <form method="POST"
                           action="{{ url_for('initialize_payment', plan_code=plan_code) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                         <button type="submit">
                             Choose {{ plan.name }}

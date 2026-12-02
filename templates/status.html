@@ -970,6 +970,7 @@ main {
                 method="POST"
                 enctype="multipart/form-data"
             >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label class="form-label" for="text_content">Write a text Status</label>
                 <textarea
@@ -1094,6 +1095,7 @@ main {
         <span class="viewer-counter" id="viewerCounter"></span>
 
         <form id="deleteStatusForm" method="POST" style="display:none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="delete-status-button"
                 onclick="return confirm('Delete this Status?');">
                 Delete my Status
@@ -1104,6 +1106,7 @@ main {
 </div>
 
 <script>
+const csrfToken = "{{ csrf_token() }}";
 const statusGroups = [
     {% for group in status_groups %}
     {
@@ -1262,7 +1265,10 @@ async function recordStatusView(group, status) {
     if (group.isMine || status.viewed) return;
 
     try {
-        const response = await fetch(status.viewUrl, { method: "POST" });
+        const response = await fetch(status.viewUrl, {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken }
+        });
 
         if (response.ok) {
             status.viewed = true;
@@ -1290,7 +1296,10 @@ statusLikeButton.addEventListener("click", async () => {
     if (!status) return;
 
     try {
-        const response = await fetch(status.likeUrl, { method: "POST" });
+        const response = await fetch(status.likeUrl, {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken }
+        });
 
         if (response.ok) {
             await loadStatusInteractions(status);
@@ -1321,7 +1330,8 @@ statusCommentForm.addEventListener("submit", async event => {
         const response = await fetch(status.commentUrl, {
             method: "POST",
             headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": csrfToken
             },
             body: formData
         });

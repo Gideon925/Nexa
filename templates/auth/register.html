@@ -137,6 +137,7 @@
     {% endwith %}
 
     <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <h2>Personal Information</h2>
 

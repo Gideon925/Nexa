@@ -564,6 +564,7 @@ button:hover {
         <div class="form-body">
 
             <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <label>Profile Photo (Required)</label>
                 <p class="field-help">

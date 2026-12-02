@@ -136,6 +136,7 @@
     </div>
 
     <form class="logout" method="POST" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Sign Out</button>
     </form>
 </header>

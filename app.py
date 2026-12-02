@@ -22,6 +22,7 @@ from flask import (
 )
 
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from sqlalchemy import text, and_, or_, inspect as sqlalchemy_inspect
@@ -144,6 +145,8 @@ os.makedirs(VOICE_UPLOAD_FOLDER, exist_ok=True)
 VOICE_MAX_FILE_SIZE = 8 * 1024 * 1024
 VOICE_MAX_DURATION = 120
 db = SQLAlchemy(app)
+csrf = CSRFProtect()
+csrf.init_app(app)
 
 
 # --------------------------------------------------
@@ -4227,6 +4230,7 @@ def payment_callback():
 # --------------------------------------------------
 
 @app.route("/payment/webhook", methods=["POST"])
+@csrf.exempt
 def paystack_webhook():
     if not PAYSTACK_SECRET_KEY:
         abort(503)

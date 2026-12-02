@@ -117,6 +117,7 @@ button {
         </div>
 
         <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <textarea name="body" maxlength="2000" required
                 placeholder="Write your message (maximum 2,000 characters)..."></textarea>
             <button type="submit">Send message</button>
