@@ -105,6 +105,7 @@
             font-size: 12px;
         }
         .approve-button, .reactivate-button { background: #18743b; }
+        .reject-button { background: #a32222; }
         .suspend-button { background: #936000; }
         .delete-button { background: #a32222; }
         .approve-button:disabled {
@@ -148,6 +149,7 @@
             <select name="status">
                 <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Members</option>
                 <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending Approval</option>
+                <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected Applications</option>
                 <option value="approved" {% if selected_status == 'approved' %}selected{% endif %}>Approved</option>
                 <option value="suspended" {% if selected_status == 'suspended' %}selected{% endif %}>Suspended</option>
                 <option value="unverified" {% if selected_status == 'unverified' %}selected{% endif %}>Email Not Verified</option>
@@ -194,7 +196,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if member.is_suspended %}
+                            {% if member.application_rejected %}
+                                <span class="status suspended">Application rejected</span>
+                            {% elif member.is_suspended %}
                                 <span class="status suspended">Suspended</span>
                             {% elif member.is_approved %}
                                 <span class="status approved">Approved</span>
@@ -203,7 +207,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if member.is_suspended %}
+                            {% if member.application_rejected %}
+                                <span class="status suspended">Rejected</span>
+                            {% elif member.is_suspended %}
                                 <span class="status suspended">Suspended</span>
                             {% elif member.is_approved %}
                                 <span class="status approved">Already approved</span>
@@ -241,6 +247,20 @@
                                             title="Complete the approval requirements before approving">
                                         Approve Member — Not Ready
                                     </button>
+                                    {% endif %}
+
+                                    {% if member.email_verified and not member.application_rejected %}
+                                    <form method="POST"
+                                          action="{{ url_for('admin_reject_member', member_id=member.id) }}"
+                                          onsubmit="return confirm('Reject this application? The reason will be emailed to the applicant.');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="text" name="reason"
+                                               placeholder="Reason for rejection"
+                                               maxlength="500" required>
+                                        <button type="submit" class="action-button reject-button">
+                                            Reject Application
+                                        </button>
+                                    </form>
                                     {% endif %}
                                 {% endif %}
 

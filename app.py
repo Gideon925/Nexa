@@ -204,6 +204,14 @@ class User(db.Model):
     suspension_reason = db.Column(db.String(500), nullable=True)
     suspended_at = db.Column(db.DateTime, nullable=True)
 
+    application_rejected = db.Column(
+        db.Boolean, nullable=False, default=False
+    )
+    application_rejection_reason = db.Column(
+        db.String(500), nullable=True
+    )
+    application_rejected_at = db.Column(db.DateTime, nullable=True)
+
     full_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(150), unique=True, nullable=False)
 
@@ -884,6 +892,14 @@ def login_required(function):
 
         if not user.email_verified and function.__name__ != "logout":
             return redirect(url_for("verification_pending"))
+
+        if user.application_rejected and function.__name__ != "logout":
+            session.clear()
+            flash(
+                "Your Nexa application was not approved. Please contact Nexa support.",
+                "error"
+            )
+            return redirect(url_for("login"))
 
         if user.is_suspended and function.__name__ != "logout":
             session.clear()
@@ -1695,8 +1711,13 @@ def verify_email_otp():
     except Exception:
         app.logger.exception("Could not send new-member admin notification.")
 
-    flash("Your email has been verified. You can now sign in.", "success")
-    return redirect(url_for("login"))
+    flash(
+        "Your email is verified successfully. Your application is now "
+        "awaiting Super Admin review. You will be notified when a decision "
+        "is made.",
+        "success"
+    )
+    return redirect(url_for("approval_pending"))
 
 
 @app.route("/resend-verification", methods=["POST"])
@@ -1753,6 +1774,13 @@ def login():
                 session["pending_verification_email"] = user.email
                 flash("Please verify your email before signing in.", "warning")
                 return redirect(url_for("verification_pending"))
+
+            if user.application_rejected:
+                flash(
+                    "Your Nexa application was not approved. Please contact Nexa support.",
+                    "error"
+                )
+                return redirect(url_for("login"))
 
             if user.is_suspended:
                 flash("Your Nexa account has been suspended. Contact support.", "error")
@@ -1907,7 +1935,12 @@ def admin_dashboard():
 
     pending_approvals = User.query.filter_by(
         is_approved=False,
-        is_suspended=False
+        is_suspended=False,
+        application_rejected=False
+    ).count()
+
+    rejected_applications = User.query.filter_by(
+        application_rejected=True
     ).count()
 
     approved_members = User.query.filter_by(
@@ -1940,6 +1973,7 @@ def admin_dashboard():
         total_members=total_members,
         verified_members=verified_members,
         pending_approvals=pending_approvals,
+        rejected_applications=rejected_applications,
         approved_members=approved_members,
         suspended_members=suspended_members,
         pending_payments=pending_payments,
@@ -1975,8 +2009,11 @@ def admin_members():
     if status == "pending":
         query = query.filter_by(
             is_approved=False,
-            is_suspended=False
+            is_suspended=False,
+            application_rejected=False
         )
+    elif status == "rejected":
+        query = query.filter_by(application_rejected=True)
     elif status == "approved":
         query = query.filter_by(
             is_approved=True,
@@ -2317,10 +2354,89 @@ def admin_approve_member(member_id):
         flash("Reactivate this member before approving the account.", "warning")
         return redirect(url_for("admin_member_detail", member_id=member.id))
 
+    if member.application_rejected:
+        flash("This application was previously rejected.", "warning")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    if member.is_approved:
+        flash("This member is already approved.", "info")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
     member.is_approved = True
     db.session.commit()
 
-    flash(f"{member.full_name}'s account has been approved.", "success")
+    email_sent = send_nexa_email(
+        member.email,
+        "Your Nexa application has been approved",
+        (
+            f"Hello {member.full_name},\n\n"
+            "Good news! Your Nexa membership application has been approved "
+            "by our Super Admin. You can now sign in and access your account.\n\n"
+            f"Sign in here: {url_for('login', _external=True)}\n\n"
+            "Welcome to Nexa!"
+        )
+    )
+
+    if email_sent:
+        flash(f"{member.full_name}'s account has been approved and an email notification was sent.", "success")
+    else:
+        app.logger.error("Approval email could not be sent for member ID %s.", member.id)
+        flash(f"{member.full_name}'s account is approved, but the notification email could not be sent.", "warning")
+
+    return redirect(url_for("admin_member_detail", member_id=member.id))
+
+
+@app.route("/admin/members/<int:member_id>/reject", methods=["POST"])
+@admin_login_required
+def admin_reject_member(member_id):
+    member = db.session.get(User, member_id)
+
+    if member is None:
+        flash("Member not found.", "error")
+        return redirect(url_for("admin_members"))
+
+    if not member.email_verified:
+        flash("Verify the applicant's email before making an application decision.", "warning")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    if member.is_approved or member.is_suspended or member.application_rejected:
+        flash("This account is not eligible for rejection.", "warning")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    reason = request.form.get("reason", "").strip()
+
+    if not reason:
+        flash("Please provide a rejection reason.", "error")
+        return redirect(url_for("admin_member_detail", member_id=member.id))
+
+    member.is_approved = False
+    member.application_rejected = True
+    member.application_rejection_reason = reason[:500]
+    member.application_rejected_at = datetime.utcnow()
+    db.session.commit()
+
+    email_sent = send_nexa_email(
+        member.email,
+        "Update on your Nexa application",
+        (
+            f"Hello {member.full_name},\n\n"
+            "Thank you for your interest in joining Nexa and for taking "
+            "the time to complete your application. After reviewing your "
+            "application, our Super Admin has decided not to approve it "
+            "at this time.\n\n"
+            f"Reason: {reason[:500]}\n\n"
+            "If you believe this decision needs clarification, please "
+            "contact Nexa support.\n\n"
+            "Nexa Administration"
+        )
+    )
+
+    if email_sent:
+        flash(f"{member.full_name}'s application was rejected and an email notification was sent.", "success")
+    else:
+        app.logger.error("Rejection email could not be sent for member ID %s.", member.id)
+        flash(f"{member.full_name}'s application was rejected, but the notification email could not be sent.", "warning")
+
     return redirect(url_for("admin_member_detail", member_id=member.id))
 
 
@@ -4822,6 +4938,21 @@ with app.app_context():
             "suspended_at": (
                 "ALTER TABLE user "
                 "ADD COLUMN suspended_at TIMESTAMP"
+            ),
+
+            "application_rejected": (
+                "ALTER TABLE user "
+                "ADD COLUMN application_rejected BOOLEAN NOT NULL DEFAULT FALSE"
+            ),
+
+            "application_rejection_reason": (
+                "ALTER TABLE user "
+                "ADD COLUMN application_rejection_reason VARCHAR(500)"
+            ),
+
+            "application_rejected_at": (
+                "ALTER TABLE user "
+                "ADD COLUMN application_rejected_at TIMESTAMP"
             ),
 
             "password_reset_token_hash": (

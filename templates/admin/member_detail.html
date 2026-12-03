@@ -108,7 +108,13 @@
             <h2>{{ member.full_name }}</h2>
             <p>Member ID: #{{ member.id }}</p>
             <span class="pill">{{ "Email verified" if member.email_verified else "Email not verified" }}</span>
-            <span class="pill">{{ "Approved" if member.is_approved else "Awaiting approval" }}</span>
+            {% if member.application_rejected %}
+                <span class="pill">Application Rejected</span>
+            {% elif member.is_approved %}
+                <span class="pill">Approved</span>
+            {% else %}
+                <span class="pill">Awaiting approval</span>
+            {% endif %}
             {% if member.is_suspended %}<span class="pill">Suspended</span>{% endif %}
             {% if member.is_admin %}<span class="pill">Legacy admin flag enabled</span>{% endif %}
         </div>
@@ -117,11 +123,19 @@
     <section class="card">
         <h2>Account Management</h2>
         <div class="admin-actions">
-            {% if not member.is_approved and member.email_verified and not member.is_suspended %}
+            {% if not member.is_approved and member.email_verified and not member.is_suspended and not member.application_rejected %}
             <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}"
                   onsubmit="return confirm('Approve this member?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="approve-btn">Approve Member</button>
+            </form>
+
+            <form method="POST" action="{{ url_for('admin_reject_member', member_id=member.id) }}"
+                  onsubmit="return confirm('Reject this application and email the applicant?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="reason" class="reason-input"
+                       placeholder="Required reason for rejection" maxlength="500" required>
+                <button type="submit" class="delete-btn">Reject Application</button>
             </form>
             {% endif %}
 
@@ -171,6 +185,11 @@
         </div>
         <h3>About this member</h3>
         <p>{{ member.bio or "No biography provided." }}</p>
+        {% if member.application_rejected %}
+            <h3>Application rejection information</h3>
+            <p><strong>Reason:</strong> {{ member.application_rejection_reason or "No reason recorded" }}</p>
+            <p><strong>Rejected at:</strong> {{ member.application_rejected_at.strftime("%d %b %Y, %I:%M %p") if member.application_rejected_at else "Not recorded" }}</p>
+        {% endif %}
         {% if member.is_suspended %}
             <h3>Suspension information</h3>
             <p><strong>Reason:</strong> {{ member.suspension_reason or "No reason recorded" }}</p>
