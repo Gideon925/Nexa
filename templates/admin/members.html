@@ -78,6 +78,35 @@
         .suspended { background: #ffe5e5; color: #a32222; }
         .unverified { background: #eee; color: #555; }
         .empty { color: #777; padding: 20px 0; }
+        .admin-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            min-width: 190px;
+        }
+        .admin-actions form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+        .admin-actions input {
+            width: 100%;
+            min-width: 150px;
+            padding: 8px;
+            font-size: 12px;
+        }
+        .action-button {
+            width: auto;
+            padding: 8px 11px;
+            margin: 0;
+            font-size: 12px;
+        }
+        .approve-button, .reactivate-button { background: #18743b; }
+        .suspend-button { background: #936000; }
+        .delete-button { background: #a32222; }
         @media(max-width:600px) {
             .panel { padding: 16px; }
             header { padding: 18px 4%; }
@@ -128,6 +157,7 @@
                         <th>Email Verification</th>
                         <th>Account Status</th>
                         <th>Joined</th>
+                        <th>Admin Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -165,6 +195,37 @@
                                 —
                             {% endif %}
                         </td>
+                        <td>
+                            <div class="admin-actions">
+                                {% if member.email_verified and not member.is_approved and not member.is_suspended %}
+                                <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="action-button approve-button">Approve</button>
+                                </form>
+                                {% endif %}
+
+                                {% if member.is_suspended %}
+                                <form method="POST" action="{{ url_for('admin_reactivate_member', member_id=member.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="action-button reactivate-button">Reactivate</button>
+                                </form>
+                                {% elif member.is_approved %}
+                                <form method="POST" action="{{ url_for('admin_suspend_member', member_id=member.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="text" name="reason" placeholder="Suspension reason" maxlength="500" required>
+                                    <button type="submit" class="action-button suspend-button">Suspend</button>
+                                </form>
+                                {% endif %}
+
+                                <form method="POST"
+                                      action="{{ url_for('admin_delete_member', member_id=member.id) }}"
+                                      onsubmit="return confirmMemberDeletion(this);">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="confirmation">
+                                    <button type="submit" class="action-button delete-button">Delete</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -175,5 +236,25 @@
         {% endif %}
     </section>
 </main>
+
+<script>
+function confirmMemberDeletion(form) {
+    const memberName = form.closest("tr").querySelector(".member-link").textContent.trim();
+    const typedName = prompt(
+        'To permanently delete this member, type their full name: ' + memberName
+    );
+
+    if (typedName === null) return false;
+
+    if (typedName.trim() !== memberName) {
+        alert("The name did not match. No account was deleted.");
+        return false;
+    }
+
+    form.querySelector('input[name="confirmation"]').value = typedName.trim();
+    return confirm("Permanently delete " + memberName + " and their associated data?");
+}
+</script>
+
 </body>
 </html>
