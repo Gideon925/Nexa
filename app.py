@@ -26,6 +26,7 @@ from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from sqlalchemy import text, and_, or_, inspect as sqlalchemy_inspect
+from sqlalchemy.exc import IntegrityError
 from PIL import Image
 
 
@@ -284,6 +285,108 @@ class Admin(db.Model):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
+
+
+class LoginAttempt(db.Model):
+    key_hash = db.Column(db.String(64), primary_key=True)
+    failed_attempts = db.Column(db.Integer, nullable=False, default=0)
+    window_started_at = db.Column(db.DateTime, nullable=False)
+    locked_until = db.Column(db.DateTime, nullable=True)
+
+
+LOGIN_MAX_FAILURES = 5
+LOGIN_WINDOW = timedelta(minutes=15)
+LOGIN_LOCKOUT = timedelta(minutes=15)
+
+
+def _login_attempt_key(scope, identifier):
+    value = f"{scope}:{str(identifier or '').strip().lower()}"
+    return hmac.new(
+        app.config["SECRET_KEY"].encode("utf-8"),
+        value.encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+
+def login_is_throttled(scope, identifier):
+    key = _login_attempt_key(scope, identifier)
+    record = db.session.get(LoginAttempt, key)
+
+    if record is None:
+        return False
+
+    now = datetime.utcnow()
+
+    if record.locked_until and now < record.locked_until:
+        return True
+
+    if (
+        record.locked_until
+        or now - record.window_started_at >= LOGIN_WINDOW
+    ):
+        record.failed_attempts = 0
+        record.window_started_at = now
+        record.locked_until = None
+        db.session.commit()
+
+    return False
+
+
+def record_login_failure(scope, identifier):
+    key = _login_attempt_key(scope, identifier)
+    now = datetime.utcnow()
+    record = db.session.get(LoginAttempt, key)
+
+    if record is None:
+        record = LoginAttempt(
+            key_hash=key,
+            failed_attempts=0,
+            window_started_at=now
+        )
+        db.session.add(record)
+
+    if now - record.window_started_at >= LOGIN_WINDOW:
+        record.failed_attempts = 0
+        record.window_started_at = now
+        record.locked_until = None
+
+    record.failed_attempts += 1
+
+    if record.failed_attempts >= LOGIN_MAX_FAILURES:
+        record.locked_until = now + LOGIN_LOCKOUT
+
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+
+        # Another request may have created this account's record first.
+        record = db.session.get(LoginAttempt, key)
+        if record is None:
+            return
+
+        now = datetime.utcnow()
+
+        if now - record.window_started_at >= LOGIN_WINDOW:
+            record.failed_attempts = 0
+            record.window_started_at = now
+            record.locked_until = None
+
+        record.failed_attempts += 1
+
+        if record.failed_attempts >= LOGIN_MAX_FAILURES:
+            record.locked_until = now + LOGIN_LOCKOUT
+
+        db.session.commit()
+
+
+def clear_login_failures(scope, identifier):
+    key = _login_attempt_key(scope, identifier)
+    record = db.session.get(LoginAttempt, key)
+
+    if record is not None:
+        db.session.delete(record)
+        db.session.commit()
 
 
 # --------------------------------------------------
@@ -1633,9 +1736,18 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        if login_is_throttled("member", email):
+            flash(
+                "Too many unsuccessful sign-in attempts. Please try again in 15 minutes.",
+                "error"
+            )
+            return render_template("auth/login.html")
+
         user = User.query.filter_by(email=email).first()
 
         if user and user.check_password(password):
+            clear_login_failures("member", email)
+
             if not user.email_verified:
                 session.clear()
                 session["pending_verification_email"] = user.email
@@ -1668,6 +1780,7 @@ def login():
             flash("Welcome back to Nexa.", "success")
             return redirect(url_for("dashboard"))
 
+        record_login_failure("member", email)
         flash("Incorrect email or password.", "error")
 
     return render_template("auth/login.html")
@@ -1751,15 +1864,24 @@ def admin_login():
         phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
 
+        if login_is_throttled("admin", phone):
+            flash(
+                "Too many unsuccessful sign-in attempts. Please try again in 15 minutes.",
+                "error"
+            )
+            return render_template("admin/login.html")
+
         admin = Admin.query.filter_by(phone=phone).first()
 
         if admin and admin.is_active and admin.check_password(password):
+            clear_login_failures("admin", phone)
             session.clear()
             session["admin_id"] = admin.id
 
             flash("Welcome to the Nexa Super Admin dashboard.", "success")
             return redirect(url_for("admin_dashboard"))
 
+        record_login_failure("admin", phone)
         flash("Invalid administrator phone number or password.", "error")
 
     return render_template("admin/login.html")
