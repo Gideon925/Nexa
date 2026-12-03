@@ -4527,12 +4527,12 @@ with app.app_context():
             ),
 
             "must_change_password": (
-                "ALTER TABLE user "
+                'ALTER TABLE "user" '
                 "ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "temporary_password_expires_at": (
-                "ALTER TABLE user "
+                'ALTER TABLE "user" '
                 "ADD COLUMN temporary_password_expires_at TIMESTAMP"
             ),
 
