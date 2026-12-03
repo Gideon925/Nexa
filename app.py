@@ -87,46 +87,34 @@ def verify_email_token(token, max_age=3600):
 
 
 def send_nexa_email(recipient, subject, body):
-    script_url = os.environ.get("NEXA_EMAIL_SCRIPT_URL", "")
-    secret = os.environ.get("NEXA_SECRET", "")
-
-    if not script_url or not secret:
-        app.logger.error("Google email service settings are missing.")
+    if not all([MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_DEFAULT_SENDER]):
+        app.logger.error("SMTP email settings are incomplete.")
         return False
+
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = MAIL_DEFAULT_SENDER
+    message["To"] = recipient
+    message.set_content(body)
 
     try:
-        response = requests.post(
-            script_url,
-            json={
-                "secret": secret,
-                "to": recipient,
-                "subject": subject,
-                "message": body,
-            },
-            timeout=40,
-        )
+        if MAIL_PORT == 465:
+            with smtplib.SMTP_SSL(MAIL_SERVER, MAIL_PORT, timeout=30) as server:
+                server.login(MAIL_USERNAME, MAIL_PASSWORD)
+                server.send_message(message)
+        else:
+            with smtplib.SMTP(MAIL_SERVER, MAIL_PORT, timeout=30) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(MAIL_USERNAME, MAIL_PASSWORD)
+                server.send_message(message)
 
-        if response.status_code != 200:
-            app.logger.error(
-                "Google email service HTTP error: %s",
-                response.status_code
-            )
-            return False
-
-        result = response.json()
-
-        if result.get("success") is True:
-            app.logger.info("Email sent successfully through Google.")
-            return True
-
-        app.logger.error(
-            "Google email service rejected request: %s",
-            result.get("message", "Unknown error")
-        )
-        return False
+        app.logger.info("Email sent successfully through Gmail SMTP.")
+        return True
 
     except Exception:
-        app.logger.exception("Google email service connection failed.")
+        app.logger.exception("Gmail SMTP email delivery failed.")
         return False
 
 
