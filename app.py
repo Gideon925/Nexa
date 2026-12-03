@@ -220,6 +220,8 @@ class User(db.Model):
         db.Integer, nullable=False, default=0
     )
     password_reset_token_hash = db.Column(db.String(64), nullable=True)
+    must_change_password = db.Column(db.Boolean, nullable=False, default=False)
+    temporary_password_expires_at = db.Column(db.DateTime, nullable=True)
     phone = db.Column(db.String(30), nullable=False)
     date_of_birth = db.Column(db.Date, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
@@ -787,6 +789,13 @@ def login_required(function):
 
         if not user.is_approved and function.__name__ != "logout":
             return redirect(url_for("approval_pending"))
+
+        if (
+            user.must_change_password
+            and function.__name__ not in ("change_temporary_password", "logout")
+        ):
+            flash("Please create your new password before continuing.", "warning")
+            return redirect(url_for("change_temporary_password"))
 
         return function(*args, **kwargs)
 
@@ -1641,8 +1650,20 @@ def login():
                 flash("Your email is verified, but your account is awaiting Super Admin approval.", "warning")
                 return redirect(url_for("approval_pending"))
 
+            if user.must_change_password:
+                if (
+                    not user.temporary_password_expires_at
+                    or datetime.utcnow() >= user.temporary_password_expires_at
+                ):
+                    flash("Your temporary password has expired. Please request another one.", "error")
+                    return redirect(url_for("forgot_password"))
+
             session.clear()
             session["user_id"] = user.id
+
+            if user.must_change_password:
+                flash("Welcome. Please create your personal password to continue.", "warning")
+                return redirect(url_for("change_temporary_password"))
 
             flash("Welcome back to Nexa.", "success")
             return redirect(url_for("dashboard"))
@@ -1651,6 +1672,49 @@ def login():
 
     return render_template("auth/login.html")
 
+
+
+@app.route("/change-temporary-password", methods=["GET", "POST"])
+@login_required
+def change_temporary_password():
+    user = get_current_user()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    if not user.must_change_password:
+        return redirect(url_for("dashboard"))
+
+    if (
+        not user.temporary_password_expires_at
+        or datetime.utcnow() >= user.temporary_password_expires_at
+    ):
+        session.clear()
+        flash("Your temporary password has expired. Please request another one.", "error")
+        return redirect(url_for("forgot_password"))
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        confirmation = request.form.get("confirm_password", "")
+
+        if len(password) < 8:
+            flash("Your new password must contain at least 8 characters.", "error")
+            return render_template("auth/change_temporary_password.html")
+
+        if password != confirmation:
+            flash("Your passwords do not match.", "error")
+            return render_template("auth/change_temporary_password.html")
+
+        user.set_password(password)
+        user.must_change_password = False
+        user.temporary_password_expires_at = None
+        db.session.commit()
+
+        flash("Your personal password has been saved. Welcome to Nexa!", "success")
+        return redirect(url_for("dashboard"))
+
+    return render_template("auth/change_temporary_password.html")
 
 
 # --------------------------------------------------
@@ -2221,46 +2285,54 @@ def forgot_password():
         email = request.form.get("email", "").strip().lower()
         user = User.query.filter_by(email=email).first()
 
-        # Give the same response whether or not the email exists.
         if user:
-            token = email_serializer.dumps(
-                {"user_id": user.id, "email": user.email},
-                salt="nexa-password-reset"
-            )
+            old_password_hash = user.password_hash
+            old_must_change = user.must_change_password
+            old_expiry = user.temporary_password_expires_at
+            old_reset_hash = user.password_reset_token_hash
 
-            user.password_reset_token_hash = hashlib.sha256(
-                token.encode("utf-8")
-            ).hexdigest()
+            temporary_password = secrets.token_urlsafe(12)
 
-            db.session.commit()
-
-            reset_url = url_for(
-                "reset_password",
-                token=token,
-                _external=True
-            )
-
-            body = (
-                f"Hello {user.full_name},\\n\\n"
-                "We received a request to reset your Nexa password.\\n\\n"
-                "Open this link to choose a new password. "
-                "It expires after 30 minutes and can only be used once:\\n\\n"
-                f"{reset_url}\\n\\n"
-                "If you did not request this, you can ignore this email.\\n\\n"
-                "Nexa Team"
-            )
+            user.set_password(temporary_password)
+            user.must_change_password = True
+            user.temporary_password_expires_at = datetime.utcnow() + timedelta(minutes=30)
+            user.password_reset_token_hash = None
 
             try:
-                send_nexa_email(
+                db.session.commit()
+
+                body = (
+                    f"Hello {user.full_name},\n\n"
+                    "We received a request to recover your Nexa account.\n\n"
+                    "Your temporary password is:\n\n"
+                    f"{temporary_password}\n\n"
+                    "Sign in using this password within 30 minutes. "
+                    "Nexa will require you to create a new personal password "
+                    "immediately after signing in.\n\n"
+                    "If you did not request this, please contact Nexa support.\n\n"
+                    "Nexa Team"
+                )
+
+                email_sent = send_nexa_email(
                     user.email,
-                    "Reset your Nexa password",
+                    "Your temporary Nexa password",
                     body
                 )
+
+                if not email_sent:
+                    user.password_hash = old_password_hash
+                    user.must_change_password = old_must_change
+                    user.temporary_password_expires_at = old_expiry
+                    user.password_reset_token_hash = old_reset_hash
+                    db.session.commit()
+                    app.logger.error("Temporary password email delivery failed.")
+
             except Exception:
-                app.logger.exception("Could not send password reset email.")
+                db.session.rollback()
+                app.logger.exception("Temporary password recovery failed.")
 
         flash(
-            "If an account exists with that email, password reset instructions "
+            "If an account exists with that email, recovery instructions "
             "will be sent.",
             "info"
         )
@@ -2310,6 +2382,8 @@ def reset_password(token):
 
         user.set_password(password)
         user.password_reset_token_hash = None
+        user.must_change_password = False
+        user.temporary_password_expires_at = None
         db.session.commit()
 
         flash("Your password has been changed. You can now sign in.", "success")
@@ -4450,6 +4524,16 @@ with app.app_context():
             "password_reset_token_hash": (
                 "ALTER TABLE user "
                 "ADD COLUMN password_reset_token_hash VARCHAR(64)"
+            ),
+
+            "must_change_password": (
+                "ALTER TABLE user "
+                "ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE"
+            ),
+
+            "temporary_password_expires_at": (
+                "ALTER TABLE user "
+                "ADD COLUMN temporary_password_expires_at TIMESTAMP"
             ),
 
             "email_verified": (
