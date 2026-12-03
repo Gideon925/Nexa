@@ -107,6 +107,11 @@
         .approve-button, .reactivate-button { background: #18743b; }
         .suspend-button { background: #936000; }
         .delete-button { background: #a32222; }
+        .approve-button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
         .readiness-issues {
             margin: 8px 0 0;
             padding-left: 18px;
@@ -222,11 +227,21 @@
                         </td>
                         <td>
                             <div class="admin-actions">
-                                {% if not approval_issues[member.id] and not member.is_approved and not member.is_suspended %}
-                                <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="action-button approve-button">Approve</button>
-                                </form>
+                                {% if not member.is_approved and not member.is_suspended %}
+                                    {% if not approval_issues[member.id] %}
+                                    <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}"
+                                          onsubmit="return confirm('Have you reviewed this applicant and confirmed their details? Approve this member?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="action-button approve-button">Approve Member</button>
+                                    </form>
+                                    {% else %}
+                                    <button type="button"
+                                            class="action-button approve-button"
+                                            disabled
+                                            title="Complete the approval requirements before approving">
+                                        Approve Member — Not Ready
+                                    </button>
+                                    {% endif %}
                                 {% endif %}
 
                                 {% if member.is_suspended %}
