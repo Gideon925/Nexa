@@ -61,6 +61,33 @@
             font-weight: bold;
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 75px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            margin: 0;
+            padding: 7px 10px;
+            background: transparent;
+            color: #642da0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            background: transparent;
+            color: #9333ea;
+        }
+
         a {
             color: #642da0;
             text-decoration: none;
@@ -95,8 +122,13 @@
         <label>Email Address</label>
         <input type="email" name="email" required>
 
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label for="login_password">Password</label>
+        <div class="password-field">
+            <input type="password" id="login_password"
+                   name="password" required>
+            <button type="button" class="password-toggle"
+                    aria-label="Show password">Show</button>
+        </div>
 
         <button type="submit">Sign In</button>
 
@@ -113,5 +145,20 @@
 
 </div>
 
-</body>
+
+<script>
+document.querySelectorAll(".password-toggle").forEach(function(button) {
+    button.addEventListener("click", function() {
+        const field = document.getElementById("login_password");
+        if (!field) return;
+
+        const showing = field.type === "password";
+        field.type = showing ? "text" : "password";
+        button.textContent = showing ? "Hide" : "Show";
+        button.setAttribute("aria-label",
+            showing ? "Hide password" : "Show password");
+    });
+});
+</script>
+\n</body>
 </html>

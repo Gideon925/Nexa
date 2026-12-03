@@ -1994,6 +1994,82 @@ def admin_member_detail(member_id):
     )
 
 # --------------------------------------------------
+# --------------------------------------------------
+# SUPER ADMIN: REPORT MANAGEMENT
+# --------------------------------------------------
+
+@app.route("/admin/reports")
+@admin_login_required
+def admin_reports():
+    selected_status = request.args.get("status", "all").strip()
+
+    allowed_statuses = {"all", "pending", "under_review", "resolved"}
+    if selected_status not in allowed_statuses:
+        selected_status = "all"
+
+    query = MemberReport.query
+
+    if selected_status != "all":
+        query = query.filter_by(status=selected_status)
+
+    reports = query.order_by(
+        MemberReport.created_at.desc()
+    ).all()
+
+    member_ids = set()
+    for report in reports:
+        member_ids.add(report.reporter_id)
+        member_ids.add(report.reported_user_id)
+
+    members = {}
+    if member_ids:
+        members = {
+            member.id: member
+            for member in User.query.filter(User.id.in_(member_ids)).all()
+        }
+
+    counts = {
+        "all": MemberReport.query.count(),
+        "pending": MemberReport.query.filter_by(status="pending").count(),
+        "under_review": MemberReport.query.filter_by(status="under_review").count(),
+        "resolved": MemberReport.query.filter_by(status="resolved").count()
+    }
+
+    return render_template(
+        "admin/reports.html",
+        reports=reports,
+        members=members,
+        selected_status=selected_status,
+        counts=counts
+    )
+
+
+@app.route("/admin/reports/<int:report_id>/status", methods=["POST"])
+@admin_login_required
+def admin_update_report_status(report_id):
+    report = db.session.get(MemberReport, report_id)
+
+    if report is None:
+        flash("Report not found.", "error")
+        return redirect(url_for("admin_reports"))
+
+    new_status = request.form.get("status", "").strip()
+    allowed_statuses = {"under_review", "resolved"}
+
+    if new_status not in allowed_statuses:
+        flash("Invalid report status.", "error")
+        return redirect(url_for("admin_reports"))
+
+    report.status = new_status
+    db.session.commit()
+
+    flash(f"Report #{report.id} updated successfully.", "success")
+    return redirect(url_for(
+        "admin_reports",
+        status=request.args.get("filter", "all")
+    ))
+
+
 # SUPER ADMIN: MEMBER ACCOUNT CONTROLS
 # --------------------------------------------------
 

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Management | Nexa</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f6f3fc;
+            color: #261747;
+        }
+        header {
+            background: #29134f;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 { margin: 0; font-size: 23px; }
+        header a { color: white; text-decoration: none; }
+        main { width: 92%; max-width: 1250px; margin: 30px auto; }
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(40,20,75,.06);
+        }
+        .counts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .count {
+            background: #faf8ff;
+            padding: 16px;
+            border-radius: 10px;
+        }
+        .count span { display: block; color: #765d9e; font-size: 13px; }
+        .count strong { display: block; margin-top: 8px; font-size: 25px; }
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        select, button {
+            padding: 11px 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        button {
+            background: #7138d5;
+            color: white;
+            border: 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+        th { background: #faf8ff; color: #765d9e; }
+        .member-link { color: #7138d5; font-weight: bold; text-decoration: none; }
+        .member-link:hover { text-decoration: underline; }
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .pending { background: #fff3d8; color: #936000; }
+        .under_review { background: #e9e4ff; color: #5931a5; }
+        .resolved { background: #e5f7ec; color: #18743b; }
+        .details { max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .actions { display: flex; gap: 7px; flex-wrap: wrap; }
+        .actions button { font-size: 12px; padding: 8px 10px; }
+        .empty { color: #777; padding: 20px 0; }
+        @media(max-width:600px) {
+            .panel { padding: 16px; }
+            header { padding: 18px 4%; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>NEXA REPORTS MANAGEMENT</h1>
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>Member Reports</h2>
+        <p>Review reports submitted by Nexa members. Updating a report does not delete it.</p>
+
+        <div class="counts">
+            <div class="count"><span>All Reports</span><strong>{{ counts.all }}</strong></div>
+            <div class="count"><span>Pending</span><strong>{{ counts.pending }}</strong></div>
+            <div class="count"><span>Under Review</span><strong>{{ counts.under_review }}</strong></div>
+            <div class="count"><span>Resolved</span><strong>{{ counts.resolved }}</strong></div>
+        </div>
+
+        <form class="filters" method="GET">
+            <select name="status">
+                <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Reports</option>
+                <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="under_review" {% if selected_status == 'under_review' %}selected{% endif %}>Under Review</option>
+                <option value="resolved" {% if selected_status == 'resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit">Filter Reports</button>
+        </form>
+
+        <p><strong>{{ reports|length }}</strong> report(s) shown.</p>
+
+        {% if reports %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Report</th>
+                        <th>Reporter</th>
+                        <th>Reported Member</th>
+                        <th>Reason and Details</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td>#{{ report.id }}</td>
+                        <td>
+                            {% set reporter = members.get(report.reporter_id) %}
+                            {% if reporter %}
+                                <a class="member-link" href="{{ url_for('admin_member_detail', member_id=reporter.id) }}">{{ reporter.full_name }}</a>
+                            {% else %}
+                                Deleted member #{{ report.reporter_id }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set reported = members.get(report.reported_user_id) %}
+                            {% if reported %}
+                                <a class="member-link" href="{{ url_for('admin_member_detail', member_id=reported.id) }}">{{ reported.full_name }}</a>
+                            {% else %}
+                                Deleted member #{{ report.reported_user_id }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ report.reason }}</strong>
+                            <div class="details">{{ report.details or "No additional details." }}</div>
+                        </td>
+                        <td>
+                            {% if report.created_at %}
+                                {{ report.created_at.strftime('%d %b %Y, %H:%M') }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td><span class="status {{ report.status }}">{{ report.status|replace('_', ' ')|title }}</span></td>
+                        <td>
+                            <div class="actions">
+                                {% if report.status != 'under_review' %}
+                                <form method="POST" action="{{ url_for('admin_update_report_status', report_id=report.id, filter=selected_status) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="under_review">
+                                    <button type="submit">Review</button>
+                                </form>
+                                {% endif %}
+                                {% if report.status != 'resolved' %}
+                                <form method="POST" action="{{ url_for('admin_update_report_status', report_id=report.id, filter=selected_status) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="resolved">
+                                    <button type="submit">Resolve</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty">No reports found for this filter.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

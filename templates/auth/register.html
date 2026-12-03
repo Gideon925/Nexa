@@ -39,7 +39,7 @@
             margin-top: 28px;
         }
 
-        input:not([type="checkbox"]),q
+        input:not([type="checkbox"]),
         select,
         textarea {
             width: 100%;
@@ -50,6 +50,34 @@
             background: #29293b;
             color: white;
             font-size: 14px;
+        }
+
+        .password-field {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-field .password-input {
+            padding-right: 75px;
+        }
+
+        .password-field .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            margin: 0;
+            padding: 7px 10px;
+            background: transparent;
+            color: #d8a7ff;
+            border: none;
+            font-size: 13px;
+        }
+
+        .password-field .password-toggle:hover {
+            background: transparent;
+            color: white;
         }
 
         textarea {
@@ -252,24 +280,23 @@
         <h2>Account Security</h2>
 
         <label for="password">Password *</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            minlength="8"
-            autocomplete="new-password"
-            required
-        >
+        <div class="password-field">
+            <input type="password" class="password-input"
+                   id="password" name="password" minlength="8"
+                   autocomplete="new-password" required>
+            <button type="button" class="password-toggle"
+                    data-target="password" aria-label="Show password">Show</button>
+        </div>
 
         <label for="confirm_password">Confirm Password *</label>
-        <input
-            type="password"
-            id="confirm_password"
-            name="confirm_password"
-            minlength="8"
-            autocomplete="new-password"
-            required
-        >
+        <div class="password-field">
+            <input type="password" class="password-input"
+                   id="confirm_password" name="confirm_password"
+                   minlength="8" autocomplete="new-password" required>
+            <button type="button" class="password-toggle"
+                    data-target="confirm_password"
+                    aria-label="Show confirmation password">Show</button>
+        </div>
 
         <div class="checkbox-row">
             <label>
@@ -306,5 +333,20 @@
 
 </div>
 
-</body>
+
+<script>
+document.querySelectorAll(".password-toggle").forEach(function(button) {
+    button.addEventListener("click", function() {
+        const field = document.getElementById(button.dataset.target);
+        if (!field) return;
+
+        const showing = field.type === "password";
+        field.type = showing ? "text" : "password";
+        button.textContent = showing ? "Hide" : "Show";
+        button.setAttribute("aria-label",
+            showing ? "Hide password" : "Show password");
+    });
+});
+</script>
+\n</body>
 </html>
