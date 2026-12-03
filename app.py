@@ -4916,47 +4916,47 @@ with app.app_context():
 
         migrations = {
             "is_admin": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "is_approved": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT TRUE"
             ),
 
             "is_suspended": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN is_suspended BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "suspension_reason": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN suspension_reason VARCHAR(500)"
             ),
 
             "suspended_at": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN suspended_at TIMESTAMP"
             ),
 
             "application_rejected": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN application_rejected BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "application_rejection_reason": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN application_rejection_reason VARCHAR(500)"
             ),
 
             "application_rejected_at": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN application_rejected_at TIMESTAMP"
             ),
 
             "password_reset_token_hash": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN password_reset_token_hash VARCHAR(64)"
             ),
 
@@ -4971,58 +4971,58 @@ with app.app_context():
             ),
 
             "email_verified": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE"
             ),
 
             "email_verified_at": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN email_verified_at TIMESTAMP"
             ),
 
             "email_verification_code_hash": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN email_verification_code_hash VARCHAR(64)"
             ),
 
             "email_verification_expires_at": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN email_verification_expires_at TIMESTAMP"
             ),
 
             "email_verification_attempts": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN email_verification_attempts "
                 "INTEGER NOT NULL DEFAULT 0"
             ),
 
             "gender": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN gender VARCHAR(30) DEFAULT ''"
             ),
 
             "location": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN location VARCHAR(150) DEFAULT ''"
             ),
 
             "bio": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN bio TEXT DEFAULT ''"
             ),
 
             "interests": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN interests VARCHAR(500) DEFAULT ''"
             ),
 
             "connection_preference": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN connection_preference VARCHAR(50) DEFAULT ''"
             ),
 
             "profile_photo": (
-                "ALTER TABLE user "
+                "ALTER TABLE \"user\" "
                 "ADD COLUMN profile_photo VARCHAR(255) DEFAULT ''"
             )
         }
