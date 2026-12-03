@@ -4,43 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ member.full_name }} | Nexa Admin</title>
-
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: Arial, sans-serif;
             background: #f5f2fc;
             color: #29213c;
         }
-
         header {
             background: #32166f;
             color: white;
             padding: 22px 6%;
         }
-
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-
-        header a {
-            color: white;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 12px;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: 30px auto;
-            padding: 0 18px;
-        }
-
+        header h1 { margin: 0; font-size: 24px; }
+        header a { color: white; text-decoration: none; display: inline-block; margin-top: 12px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 18px; }
         .card {
             background: white;
             padding: 24px;
@@ -48,156 +27,69 @@
             margin-bottom: 22px;
             box-shadow: 0 4px 18px rgba(40, 20, 80, 0.06);
         }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 22px;
-            flex-wrap: wrap;
-        }
-
+        h2, h3 { color: #45218d; }
+        h2 { margin-top: 0; }
+        .profile { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
         .profile img {
-            width: 115px;
-            height: 115px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: #eee;
+            width: 115px; height: 115px; border-radius: 50%;
+            object-fit: cover; background: #eee;
         }
-
-        h2 {
-            color: #45218d;
-            margin-top: 0;
-        }
-
-        h3 {
-            color: #45218d;
-        }
-
         .details {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
         }
-
         .detail {
-            padding: 12px;
+            padding: 13px;
             background: #f8f6fc;
             border-radius: 9px;
             overflow-wrap: anywhere;
         }
-
         .detail strong {
-            display: block;
-            color: #6d5b88;
-            font-size: 13px;
-            margin-bottom: 6px;
+            display: block; color: #6d5b88;
+            font-size: 13px; margin-bottom: 6px;
         }
-
         .stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 14px;
         }
-
-        .stat {
-            background: #f2edfc;
-            padding: 18px;
-            border-radius: 10px;
-        }
-
-        .stat strong {
-            display: block;
-            color: #45218d;
-            font-size: 25px;
-            margin-top: 8px;
-        }
-
-        .status-item,
-        .record {
+        .stat { background: #f2edfc; padding: 17px; border-radius: 10px; }
+        .stat strong { display: block; color: #45218d; font-size: 25px; margin-top: 8px; }
+        .record, .status-item {
             border: 1px solid #eee8f7;
             border-radius: 10px;
-            padding: 16px;
+            padding: 15px;
             margin: 12px 0;
             overflow-wrap: anywhere;
         }
-
-        .muted {
-            color: #756b84;
-            font-size: 13px;
-        }
-
+        .muted { color: #756b84; font-size: 13px; }
         .pill {
-            display: inline-block;
-            background: #eee8fa;
-            color: #45218d;
-            border-radius: 20px;
-            padding: 6px 11px;
-            font-size: 12px;
-            margin: 3px;
+            display: inline-block; background: #eee8fa; color: #45218d;
+            border-radius: 20px; padding: 6px 11px; font-size: 12px; margin: 3px;
         }
-
-        .empty {
-            color: #81778f;
-            padding: 12px 0;
+        .empty { color: #81778f; padding: 12px 0; }
+        .admin-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+        .admin-actions form { margin: 0; }
+        .admin-actions button {
+            border: none; border-radius: 8px; padding: 12px 18px;
+            font-weight: bold; cursor: pointer; color: white;
         }
-
-.admin-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 15px;
-}
-
-.admin-actions form {
-    margin: 0;
-}
-
-.admin-actions button {
-    border: none;
-    border-radius: 8px;
-    padding: 12px 18px;
-    font-weight: bold;
-    cursor: pointer;
-    color: white;
-}
-
-.approve-btn,
-.reactivate-btn {
-    background: #218838;
-}
-
-.suspend-btn {
-    background: #c47b12;
-}
-
-.delete-btn {
-    background: #c62828;
-}
-
-.reason-input,
-.confirm-input {
-    display: block;
-    width: 100%;
-    max-width: 420px;
-    padding: 11px;
-    margin: 10px 0;
-    border: 1px solid #ddd;
-    border-radius: 7px;
-}
+        .approve-btn, .reactivate-btn { background: #218838; }
+        .suspend-btn { background: #c47b12; }
+        .delete-btn { background: #c62828; }
+        .reason-input, .confirm-input {
+            display: block; width: 100%; max-width: 420px;
+            padding: 11px; margin: 10px 0;
+            border: 1px solid #ddd; border-radius: 7px;
+        }
         @media (max-width: 600px) {
-            .card {
-                padding: 17px;
-            }
-
-            header {
-                padding: 20px;
-            }
+            .card { padding: 17px; }
+            header { padding: 20px; }
         }
     </style>
 </head>
-
 <body>
-
 <header>
     <h1>Nexa Super Admin</h1>
     <a href="{{ url_for('admin_members') }}">← Back to Members</a>
@@ -207,295 +99,270 @@
 
     <section class="card profile">
         {% if member.profile_photo %}
-            <img
-                src="{{ url_for('static', filename='uploads/' ~ member.profile_photo) }}"
-                alt="Member profile photo"
-            >
+            <img src="{{ url_for('static', filename='uploads/' ~ member.profile_photo) }}"
+                 alt="Member profile photo">
         {% else %}
             <div class="stat">No profile photo</div>
         {% endif %}
-
         <div>
             <h2>{{ member.full_name }}</h2>
             <p>Member ID: #{{ member.id }}</p>
-
-            {% if member.email_verified %}
-                <span class="pill">Email verified</span>
-            {% else %}
-                <span class="pill">Email not verified</span>
-            {% endif %}
-
-            {% if member.is_approved %}
-                <span class="pill">Approved</span>
-            {% else %}
-                <span class="pill">Awaiting approval</span>
-            {% endif %}
-
-            {% if member.is_suspended %}
-                <span class="pill">Suspended</span>
-            {% endif %}
+            <span class="pill">{{ "Email verified" if member.email_verified else "Email not verified" }}</span>
+            <span class="pill">{{ "Approved" if member.is_approved else "Awaiting approval" }}</span>
+            {% if member.is_suspended %}<span class="pill">Suspended</span>{% endif %}
+            {% if member.is_admin %}<span class="pill">Legacy admin flag enabled</span>{% endif %}
         </div>
     </section>
 
     <section class="card">
         <h2>Account Management</h2>
-
         <div class="admin-actions">
-
             {% if not member.is_approved and member.email_verified and not member.is_suspended %}
-            <form method="POST"
-                  action="{{ url_for('admin_approve_member', member_id=member.id) }}"
+            <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}"
                   onsubmit="return confirm('Approve this member?');">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="approve-btn">Approve Member</button>
             </form>
             {% endif %}
 
             {% if member.is_suspended %}
-            <form method="POST"
-                  action="{{ url_for('admin_reactivate_member', member_id=member.id) }}"
+            <form method="POST" action="{{ url_for('admin_reactivate_member', member_id=member.id) }}"
                   onsubmit="return confirm('Reactivate this member?');">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="reactivate-btn">Reactivate Member</button>
             </form>
             {% elif member.is_approved %}
-            <form method="POST"
-                  action="{{ url_for('admin_suspend_member', member_id=member.id) }}"
+            <form method="POST" action="{{ url_for('admin_suspend_member', member_id=member.id) }}"
                   onsubmit="return confirm('Suspend this member?');">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input
-                    type="text"
-                    name="reason"
-                    class="reason-input"
-                    placeholder="Reason for suspension"
-                    required
-                >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="reason" class="reason-input"
+                       placeholder="Reason for suspension" required>
                 <button type="submit" class="suspend-btn">Suspend Member</button>
             </form>
             {% endif %}
 
-            <form method="POST"
-                  action="{{ url_for('admin_delete_member', member_id=member.id) }}"
+            <form method="POST" action="{{ url_for('admin_delete_member', member_id=member.id) }}"
                   onsubmit="return confirm('PERMANENTLY DELETE this member and their associated data? This cannot be undone.');">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                <input
-                    type="text"
-                    name="confirmation"
-                    class="confirm-input"
-                    placeholder="Type {{ member.full_name }} to confirm deletion"
-                    required
-                >
-
-                <button type="submit" class="delete-btn">
-                    Permanently Delete Member
-                </button>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="confirmation" class="confirm-input"
+                       placeholder="Type {{ member.full_name }} to confirm deletion" required>
+                <button type="submit" class="delete-btn">Permanently Delete Member</button>
             </form>
-
         </div>
     </section>
 
     <section class="card">
         <h2>Personal Information</h2>
-
-
-    <section class="card">
-        <h2>Member Activity Overview</h2>
-
-        <div class="stats">
-            <div class="stat">
-                Statuses uploaded
-                <strong>{{ statuses_uploaded }}</strong>
-            </div>
-
-            <div class="stat">
-                Status views
-                <strong>{{ status_views_received }}</strong>
-            </div>
-
-            <div class="stat">
-                Status likes
-                <strong>{{ status_likes_received }}</strong>
-            </div>
-
-            <div class="stat">
-                Status comments
-                <strong>{{ status_comments_received }}</strong>
-            </div>
-
-            <div class="stat">
-                Messages sent
-                <strong>{{ messages_sent }}</strong>
-            </div>
-
-            <div class="stat">
-                Messages received
-                <strong>{{ messages_received }}</strong>
-            </div>
-
-            <div class="stat">
-                Requests sent
-                <strong>{{ requests_sent|length }}</strong>
-            </div>
-
-            <div class="stat">
-                Requests received
-                <strong>{{ requests_received|length }}</strong>
-            </div>
+        <div class="details">
+            <div class="detail"><strong>Full name</strong>{{ member.full_name }}</div>
+            <div class="detail"><strong>Email address</strong>{{ member.email }}</div>
+            <div class="detail"><strong>Phone number</strong>{{ member.phone }}</div>
+            <div class="detail"><strong>Date of birth</strong>{{ member.date_of_birth or "Not available" }}</div>
+            <div class="detail"><strong>Gender</strong>{{ member.gender or "Not provided" }}</div>
+            <div class="detail"><strong>Location</strong>{{ member.location or "Not provided" }}</div>
+            <div class="detail"><strong>Connection preference</strong>{{ member.connection_preference or "Not provided" }}</div>
+            <div class="detail"><strong>Interests</strong>{{ member.interests or "Not provided" }}</div>
+            <div class="detail"><strong>Contact sharing enabled</strong>{{ "Yes" if member.contact_sharing_enabled else "No" }}</div>
+            <div class="detail"><strong>Account created</strong>{{ member.created_at.strftime("%d %b %Y, %I:%M %p") if member.created_at else "Unknown" }}</div>
+            <div class="detail"><strong>Email verified on</strong>{{ member.email_verified_at.strftime("%d %b %Y, %I:%M %p") if member.email_verified_at else "Not verified" }}</div>
+            <div class="detail"><strong>Trial ends</strong>{{ member.trial_ends_at.strftime("%d %b %Y, %I:%M %p") if member.trial_ends_at else "No trial end recorded" }}</div>
+            <div class="detail"><strong>Must change password</strong>{{ "Yes" if member.must_change_password else "No" }}</div>
+            <div class="detail"><strong>Temporary password expiry</strong>{{ member.temporary_password_expires_at.strftime("%d %b %Y, %I:%M %p") if member.temporary_password_expires_at else "Not applicable" }}</div>
         </div>
-
-        <p class="muted">
-            Message counts show activity only. Private message contents are not displayed.
-        </p>
-    </section>
-
-    <section class="card">
-        <h2>Subscription Information</h2>
-
-        {% if subscription %}
-            <div class="details">
-                <div class="detail">
-                    <strong>Subscription status</strong>
-                    {{ subscription.status }}
-                </div>
-
-                <div class="detail">
-                    <strong>Period start</strong>
-                    {{ subscription.current_period_start or "Not available" }}
-                </div>
-
-                <div class="detail">
-                    <strong>Period end</strong>
-                    {{ subscription.current_period_end or "Not available" }}
-                </div>
-
-                <div class="detail">
-                    <strong>Last updated</strong>
-                    {{ subscription.updated_at or "Not available" }}
-                </div>
-            </div>
-        {% else %}
-            <p class="empty">No subscription record found.</p>
+        <h3>About this member</h3>
+        <p>{{ member.bio or "No biography provided." }}</p>
+        {% if member.is_suspended %}
+            <h3>Suspension information</h3>
+            <p><strong>Reason:</strong> {{ member.suspension_reason or "No reason recorded" }}</p>
+            <p><strong>Suspended at:</strong> {{ member.suspended_at or "Not recorded" }}</p>
         {% endif %}
     </section>
 
     <section class="card">
-        <h2>Payment History</h2>
+        <h2>Member Activity Overview</h2>
+        <div class="stats">
+            <div class="stat">Statuses uploaded<strong>{{ statuses_uploaded }}</strong></div>
+            <div class="stat">Status views<strong>{{ status_views_received }}</strong></div>
+            <div class="stat">Status likes<strong>{{ status_likes_received }}</strong></div>
+            <div class="stat">Status comments<strong>{{ status_comments_received }}</strong></div>
+            <div class="stat">Messages sent<strong>{{ messages_sent }}</strong></div>
+            <div class="stat">Messages received<strong>{{ messages_received }}</strong></div>
+            <div class="stat">Message attachments<strong>{{ message_attachments_count }}</strong></div>
+            <div class="stat">Requests sent<strong>{{ requests_sent|length }}</strong></div>
+            <div class="stat">Requests received<strong>{{ requests_received|length }}</strong></div>
+            <div class="stat">Blocks made<strong>{{ blocks_sent|length }}</strong></div>
+            <div class="stat">Blocks received<strong>{{ blocks_received|length }}</strong></div>
+            <div class="stat">Notifications<strong>{{ notifications|length }}</strong></div>
+        </div>
+        <p class="muted">Private message text and message contents are not displayed.</p>
+    </section>
 
+    <section class="card">
+        <h2>Subscription Information</h2>
+        {% if subscription %}
+        <div class="details">
+            <div class="detail"><strong>Status</strong>{{ subscription.status }}</div>
+            <div class="detail"><strong>Period start</strong>{{ subscription.current_period_start or "Not available" }}</div>
+            <div class="detail"><strong>Period end</strong>{{ subscription.current_period_end or "Not available" }}</div>
+            <div class="detail"><strong>Last updated</strong>{{ subscription.updated_at or "Not available" }}</div>
+        </div>
+        {% else %}<p class="empty">No subscription record found.</p>{% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Payment History</h2>
         {% for payment in payments %}
-            <div class="record">
-                <strong>Payment #{{ payment.id }}</strong>
-                <p>Reference: {{ payment.reference }}</p>
-                <p>Purpose: {{ payment.purpose }}</p>
-                <p>Amount: ₦{{ "%.2f"|format(payment.amount_kobo / 100) }}</p>
-                <p>Status: {{ payment.status }}</p>
-                <p class="muted">
-                    {{ payment.created_at.strftime("%d %b %Y, %I:%M %p") if payment.created_at else "Unknown date" }}
-                </p>
-            </div>
-        {% else %}
-            <p class="empty">No payment records found.</p>
-        {% endfor %}
+        <div class="record">
+            <strong>Payment #{{ payment.id }}</strong>
+            <p>Reference: {{ payment.reference }}</p>
+            <p>Purpose: {{ payment.purpose }}</p>
+            <p>Amount: {{ payment.currency or "NGN" }} {{ "%.2f"|format(payment.amount_kobo / 100) }}</p>
+            <p>Status: {{ payment.status }}</p>
+            <p>Provider transaction ID: {{ payment.provider_transaction_id or "Not available" }}</p>
+            <p>Target member:
+                {% if payment.target_user_id %}
+                    {{ related_users.get(payment.target_user_id).full_name if related_users.get(payment.target_user_id) else "Member #" ~ payment.target_user_id }}
+                {% else %}Not applicable{% endif %}
+            </p>
+            <p>Paid at: {{ payment.paid_at or "Not recorded" }}</p>
+            <p class="muted">Created: {{ payment.created_at or "Unknown date" }}</p>
+        </div>
+        {% else %}<p class="empty">No payment records found.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Contact Unlocks Purchased</h2>
+        {% for item in contact_unlocks_bought %}
+        <div class="record">
+            <strong>Unlock #{{ item.id }}</strong>
+            <p>Profile owner: {{ related_users.get(item.profile_owner_id).full_name if related_users.get(item.profile_owner_id) else "Member #" ~ item.profile_owner_id }}</p>
+            <p>Payment ID: {{ item.payment_id }}</p>
+            <p>Created: {{ item.created_at or "Unknown" }}</p>
+            <p>Expires: {{ item.expires_at or "Not recorded" }}</p>
+        </div>
+        {% else %}<p class="empty">No contact unlocks purchased.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Contact Unlocks Received</h2>
+        {% for item in contact_unlocks_received %}
+        <div class="record">
+            <strong>Unlock #{{ item.id }}</strong>
+            <p>Purchased by: {{ related_users.get(item.buyer_id).full_name if related_users.get(item.buyer_id) else "Member #" ~ item.buyer_id }}</p>
+            <p>Payment ID: {{ item.payment_id }}</p>
+            <p>Created: {{ item.created_at or "Unknown" }}</p>
+            <p>Expires: {{ item.expires_at or "Not recorded" }}</p>
+        </div>
+        {% else %}<p class="empty">No contact unlocks received.</p>{% endfor %}
     </section>
 
     <section class="card">
         <h2>Uploaded Statuses</h2>
-
         {% for status in statuses %}
-            <div class="status-item">
-                <strong>Status #{{ status.id }}</strong>
-
-                <p>Type: {{ status.media_type }}</p>
-
-                {% if status.text_content %}
-                    <p>{{ status.text_content }}</p>
-                {% endif %}
-
-                {% if status.caption %}
-                    <p>Caption: {{ status.caption }}</p>
-                {% endif %}
-
-                <p>File: {{ status.filename }}</p>
-
-                <p class="muted">
-                    Uploaded:
-                    {{ status.uploaded_at.strftime("%d %b %Y, %I:%M %p") if status.uploaded_at else "Unknown" }}
-                </p>
-
-                <p class="muted">
-                    Expires:
-                    {{ status.expires_at.strftime("%d %b %Y, %I:%M %p") if status.expires_at else "Unknown" }}
-                </p>
-            </div>
-        {% else %}
-            <p class="empty">This member has not uploaded any statuses.</p>
-        {% endfor %}
+        <div class="status-item">
+            <strong>Status #{{ status.id }}</strong>
+            <p>Type: {{ status.media_type }}</p>
+            {% if status.text_content %}<p>{{ status.text_content }}</p>{% endif %}
+            {% if status.caption %}<p>Caption: {{ status.caption }}</p>{% endif %}
+            <p>File: {{ status.filename }}</p>
+            <p>Duration: {{ status.duration_seconds }} seconds</p>
+            <p class="muted">Uploaded: {{ status.uploaded_at or "Unknown" }}</p>
+            <p class="muted">Expires: {{ status.expires_at or "Unknown" }}</p>
+        </div>
+        {% else %}<p class="empty">This member has not uploaded any statuses.</p>{% endfor %}
     </section>
 
     <section class="card">
         <h2>Reports Against This Member</h2>
-
         {% for report in reports_against %}
-            <div class="record">
-                <strong>Report #{{ report.id }}</strong>
-                <p>Reason: {{ report.reason }}</p>
-                <p>Details: {{ report.details or "No additional details." }}</p>
-                <p>Status: {{ report.status }}</p>
-                <p class="muted">{{ report.created_at }}</p>
-            </div>
-        {% else %}
-            <p class="empty">No reports have been submitted against this member.</p>
-        {% endfor %}
+        <div class="record">
+            <strong>Report #{{ report.id }}</strong>
+            <p>Reporter: {{ related_users.get(report.reporter_id).full_name if related_users.get(report.reporter_id) else "Member #" ~ report.reporter_id }}</p>
+            <p>Reason: {{ report.reason }}</p>
+            <p>Details: {{ report.details or "No additional details." }}</p>
+            <p>Status: {{ report.status }}</p>
+            <p class="muted">{{ report.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">No reports have been submitted against this member.</p>{% endfor %}
     </section>
 
     <section class="card">
         <h2>Reports Submitted by This Member</h2>
-
         {% for report in reports_submitted %}
-            <div class="record">
-                <strong>Report #{{ report.id }}</strong>
-                <p>Reported member ID: {{ report.reported_user_id }}</p>
-                <p>Reason: {{ report.reason }}</p>
-                <p>Details: {{ report.details or "No additional details." }}</p>
-                <p>Status: {{ report.status }}</p>
-                <p class="muted">{{ report.created_at }}</p>
-            </div>
-        {% else %}
-            <p class="empty">This member has not submitted any reports.</p>
-        {% endfor %}
+        <div class="record">
+            <strong>Report #{{ report.id }}</strong>
+            <p>Reported member: {{ related_users.get(report.reported_user_id).full_name if related_users.get(report.reported_user_id) else "Member #" ~ report.reported_user_id }}</p>
+            <p>Reason: {{ report.reason }}</p>
+            <p>Details: {{ report.details or "No additional details." }}</p>
+            <p>Status: {{ report.status }}</p>
+            <p class="muted">{{ report.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">This member has not submitted any reports.</p>{% endfor %}
     </section>
 
     <section class="card">
         <h2>Connection Requests Sent</h2>
-
         {% for item in requests_sent %}
-            <div class="record">
-                Request #{{ item.id }}
-                <p>Receiver member ID: {{ item.receiver_id }}</p>
-                <p>Status: {{ item.status }}</p>
-                <p class="muted">{{ item.created_at }}</p>
-            </div>
-        {% else %}
-            <p class="empty">No connection requests sent.</p>
-        {% endfor %}
+        <div class="record">
+            <strong>Request #{{ item.id }}</strong>
+            <p>To: {{ related_users.get(item.receiver_id).full_name if related_users.get(item.receiver_id) else "Member #" ~ item.receiver_id }}</p>
+            <p>Status: {{ item.status }}</p>
+            <p>Responded: {{ item.responded_at or "No response recorded" }}</p>
+            <p class="muted">{{ item.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">No connection requests sent.</p>{% endfor %}
     </section>
 
     <section class="card">
         <h2>Connection Requests Received</h2>
-
         {% for item in requests_received %}
-            <div class="record">
-                Request #{{ item.id }}
-                <p>Sender member ID: {{ item.sender_id }}</p>
-                <p>Status: {{ item.status }}</p>
-                <p class="muted">{{ item.created_at }}</p>
-            </div>
-        {% else %}
-            <p class="empty">No connection requests received.</p>
-        {% endfor %}
+        <div class="record">
+            <strong>Request #{{ item.id }}</strong>
+            <p>From: {{ related_users.get(item.sender_id).full_name if related_users.get(item.sender_id) else "Member #" ~ item.sender_id }}</p>
+            <p>Status: {{ item.status }}</p>
+            <p>Responded: {{ item.responded_at or "No response recorded" }}</p>
+            <p class="muted">{{ item.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">No connection requests received.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Members This User Has Blocked</h2>
+        {% for item in blocks_sent %}
+        <div class="record">
+            <p>{{ related_users.get(item.blocked_id).full_name if related_users.get(item.blocked_id) else "Member #" ~ item.blocked_id }}</p>
+            <p class="muted">Blocked: {{ item.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">This member has not blocked anyone.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Members Who Have Blocked This User</h2>
+        {% for item in blocks_received %}
+        <div class="record">
+            <p>{{ related_users.get(item.blocker_id).full_name if related_users.get(item.blocker_id) else "Member #" ~ item.blocker_id }}</p>
+            <p class="muted">Blocked: {{ item.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">No members have blocked this user.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Recent Notifications (up to 100)</h2>
+        {% for item in notifications %}
+        <div class="record">
+            <strong>{{ item.notification_type }}</strong>
+            <p>{{ item.message }}</p>
+            <p>Actor:
+                {% if item.actor_id %}
+                    {{ related_users.get(item.actor_id).full_name if related_users.get(item.actor_id) else "Member #" ~ item.actor_id }}
+                {% else %}System{% endif %}
+            </p>
+            <p>Read: {{ "Yes" if item.is_read else "No" }}</p>
+            <p class="muted">{{ item.created_at }}</p>
+        </div>
+        {% else %}<p class="empty">No notifications found.</p>{% endfor %}
     </section>
 
 </main>
-
 </body>
 </html>

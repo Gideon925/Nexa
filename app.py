@@ -1888,54 +1888,54 @@ def admin_member_detail(member_id):
         flash("Member not found.", "error")
         return redirect(url_for("admin_members"))
 
-    # Payment history
     payments = Payment.query.filter(
         Payment.user_id == member.id
-    ).order_by(
-        Payment.created_at.desc()
-    ).all()
+    ).order_by(Payment.created_at.desc()).all()
 
-    # Subscription information
     subscription = Subscription.query.filter_by(
         user_id=member.id
     ).first()
 
-    # Uploaded statuses
     statuses = Status.query.filter_by(
         user_id=member.id
-    ).order_by(
-        Status.uploaded_at.desc()
-    ).all()
+    ).order_by(Status.uploaded_at.desc()).all()
 
-    # Reports submitted against this member
     reports_against = MemberReport.query.filter_by(
         reported_user_id=member.id
-    ).order_by(
-        MemberReport.created_at.desc()
-    ).all()
+    ).order_by(MemberReport.created_at.desc()).all()
 
-    # Reports submitted by this member
     reports_submitted = MemberReport.query.filter_by(
         reporter_id=member.id
-    ).order_by(
-        MemberReport.created_at.desc()
-    ).all()
+    ).order_by(MemberReport.created_at.desc()).all()
 
-    # Connection requests sent and received
     requests_sent = ConnectionRequest.query.filter_by(
         sender_id=member.id
-    ).order_by(
-        ConnectionRequest.created_at.desc()
-    ).all()
+    ).order_by(ConnectionRequest.created_at.desc()).all()
 
     requests_received = ConnectionRequest.query.filter_by(
         receiver_id=member.id
-    ).order_by(
-        ConnectionRequest.created_at.desc()
-    ).all()
+    ).order_by(ConnectionRequest.created_at.desc()).all()
 
-    # Message activity counts only.
-    # Private message contents are never displayed here.
+    blocks_sent = MemberBlock.query.filter_by(
+        blocker_id=member.id
+    ).order_by(MemberBlock.created_at.desc()).all()
+
+    blocks_received = MemberBlock.query.filter_by(
+        blocked_id=member.id
+    ).order_by(MemberBlock.created_at.desc()).all()
+
+    notifications = Notification.query.filter_by(
+        user_id=member.id
+    ).order_by(Notification.created_at.desc()).limit(100).all()
+
+    contact_unlocks_bought = ContactUnlock.query.filter_by(
+        buyer_id=member.id
+    ).order_by(ContactUnlock.created_at.desc()).all()
+
+    contact_unlocks_received = ContactUnlock.query.filter_by(
+        profile_owner_id=member.id
+    ).order_by(ContactUnlock.created_at.desc()).all()
+
     messages_sent = Message.query.filter_by(
         sender_id=member.id
     ).count()
@@ -1944,8 +1944,15 @@ def admin_member_detail(member_id):
         receiver_id=member.id
     ).count()
 
-    # Status engagement
-    statuses_uploaded = len(statuses)
+    message_attachments_count = MessageAttachment.query.join(
+        Message,
+        MessageAttachment.message_id == Message.id
+    ).filter(
+        or_(
+            Message.sender_id == member.id,
+            Message.receiver_id == member.id
+        )
+    ).count()
 
     status_likes_received = db.session.query(
         StatusLike
@@ -1974,6 +1981,26 @@ def admin_member_detail(member_id):
         Status.user_id == member.id
     ).count()
 
+    # Collect related member IDs so the administrator sees names,
+    # not just database IDs.
+    related_ids = set()
+
+    related_ids.update(p.target_user_id for p in payments if p.target_user_id)
+    related_ids.update(r.reporter_id for r in reports_against)
+    related_ids.update(r.reported_user_id for r in reports_submitted)
+    related_ids.update(r.receiver_id for r in requests_sent)
+    related_ids.update(r.sender_id for r in requests_received)
+    related_ids.update(b.blocked_id for b in blocks_sent)
+    related_ids.update(b.blocker_id for b in blocks_received)
+    related_ids.update(n.actor_id for n in notifications if n.actor_id)
+    related_ids.update(u.profile_owner_id for u in contact_unlocks_bought)
+    related_ids.update(u.buyer_id for u in contact_unlocks_received)
+
+    related_users = {
+        user.id: user
+        for user in User.query.filter(User.id.in_(related_ids)).all()
+    } if related_ids else {}
+
     return render_template(
         "admin/member_detail.html",
         member=member,
@@ -1984,17 +2011,22 @@ def admin_member_detail(member_id):
         reports_submitted=reports_submitted,
         requests_sent=requests_sent,
         requests_received=requests_received,
+        blocks_sent=blocks_sent,
+        blocks_received=blocks_received,
+        notifications=notifications,
+        contact_unlocks_bought=contact_unlocks_bought,
+        contact_unlocks_received=contact_unlocks_received,
+        related_users=related_users,
         messages_sent=messages_sent,
         messages_received=messages_received,
-        statuses_uploaded=statuses_uploaded,
+        message_attachments_count=message_attachments_count,
+        statuses_uploaded=len(statuses),
         status_likes_received=status_likes_received,
         status_comments_received=status_comments_received,
         status_views_received=status_views_received
-
     )
 
-# --------------------------------------------------
-# --------------------------------------------------
+
 # SUPER ADMIN: REPORT MANAGEMENT
 # --------------------------------------------------
 
