@@ -1871,7 +1871,11 @@ def admin_members():
         "admin/members.html",
         members=members,
         search=search,
-        selected_status=status
+        selected_status=status,
+        approval_issues={
+            member.id: get_member_approval_issues(member)
+            for member in members
+        }
     )
 
 
@@ -2105,6 +2109,69 @@ def admin_update_report_status(report_id):
 # SUPER ADMIN: MEMBER ACCOUNT CONTROLS
 # --------------------------------------------------
 
+def get_member_approval_issues(member):
+    """Return every requirement a member must satisfy before approval."""
+    issues = []
+
+    required_fields = {
+        "Full name": member.full_name,
+        "Email address": member.email,
+        "Phone number": member.phone,
+        "Gender": member.gender,
+        "Location": member.location,
+        "Bio": member.bio,
+        "Interests": member.interests,
+        "Connection preference": member.connection_preference,
+        "Profile photo": member.profile_photo,
+    }
+
+    for label, value in required_fields.items():
+        if not str(value or "").strip():
+            issues.append(f"{label} is missing.")
+
+    if not member.email_verified:
+        issues.append("Email address has not been verified.")
+
+    if member.date_of_birth is None:
+        issues.append("Date of birth is missing.")
+    else:
+        today = date.today()
+        dob = member.date_of_birth
+        age = today.year - dob.year - (
+            (today.month, today.day) < (dob.month, dob.day)
+        )
+
+        if dob > today or age < 18:
+            issues.append("Member must be at least 18 years old.")
+
+    if member.gender not in ["Male", "Female", "Other"]:
+        issues.append("A valid gender must be selected.")
+
+    if len(str(member.location or "").strip()) < 2:
+        issues.append("A valid location is required.")
+
+    bio = str(member.bio or "").strip()
+    if bio and not 10 <= len(bio) <= 1000:
+        issues.append("Bio must contain between 10 and 1000 characters.")
+
+    interests = str(member.interests or "").strip()
+    if interests and not 3 <= len(interests) <= 500:
+        issues.append("Interests must contain between 3 and 500 characters.")
+
+    allowed_preferences = [
+        "Dating",
+        "Friendship",
+        "Friends with benefits",
+        "Casual connections",
+        "Serious relationship"
+    ]
+
+    if member.connection_preference not in allowed_preferences:
+        issues.append("A valid connection preference must be selected.")
+
+    return issues
+
+
 @app.route("/admin/members/<int:member_id>/approve", methods=["POST"])
 @admin_login_required
 def admin_approve_member(member_id):
@@ -2114,8 +2181,14 @@ def admin_approve_member(member_id):
         flash("Member not found.", "error")
         return redirect(url_for("admin_members"))
 
-    if not member.email_verified:
-        flash("You cannot approve an unverified email address.", "error")
+    approval_issues = get_member_approval_issues(member)
+
+    if approval_issues:
+        flash(
+            "This account cannot be approved yet: "
+            + " ".join(approval_issues),
+            "error"
+        )
         return redirect(url_for("admin_member_detail", member_id=member.id))
 
     if member.is_suspended:

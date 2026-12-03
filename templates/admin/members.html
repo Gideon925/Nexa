@@ -107,6 +107,14 @@
         .approve-button, .reactivate-button { background: #18743b; }
         .suspend-button { background: #936000; }
         .delete-button { background: #a32222; }
+        .readiness-issues {
+            margin: 8px 0 0;
+            padding-left: 18px;
+            color: #a32222;
+            font-size: 12px;
+            line-height: 1.5;
+            min-width: 190px;
+        }
         @media(max-width:600px) {
             .panel { padding: 16px; }
             header { padding: 18px 4%; }
@@ -156,6 +164,7 @@
                         <th>Phone</th>
                         <th>Email Verification</th>
                         <th>Account Status</th>
+                        <th>Approval Readiness</th>
                         <th>Joined</th>
                         <th>Admin Actions</th>
                     </tr>
@@ -189,6 +198,22 @@
                             {% endif %}
                         </td>
                         <td>
+                            {% if member.is_suspended %}
+                                <span class="status suspended">Suspended</span>
+                            {% elif member.is_approved %}
+                                <span class="status approved">Already approved</span>
+                            {% elif approval_issues[member.id] %}
+                                <span class="status pending">Incomplete profile</span>
+                                <ul class="readiness-issues">
+                                    {% for issue in approval_issues[member.id] %}
+                                        <li>{{ issue }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="status approved">Ready for approval</span>
+                            {% endif %}
+                        </td>
+                        <td>
                             {% if member.created_at %}
                                 {{ member.created_at.strftime('%d %b %Y') }}
                             {% else %}
@@ -197,7 +222,7 @@
                         </td>
                         <td>
                             <div class="admin-actions">
-                                {% if member.email_verified and not member.is_approved and not member.is_suspended %}
+                                {% if not approval_issues[member.id] and not member.is_approved and not member.is_suspended %}
                                 <form method="POST" action="{{ url_for('admin_approve_member', member_id=member.id) }}">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="action-button approve-button">Approve</button>
