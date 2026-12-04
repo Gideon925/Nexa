@@ -87,34 +87,39 @@ def verify_email_token(token, max_age=3600):
 
 
 def send_nexa_email(recipient, subject, body):
-    if not all([MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_DEFAULT_SENDER]):
-        app.logger.error("SMTP email settings are incomplete.")
+    script_url = os.environ.get("NEXA_EMAIL_SCRIPT_URL", "").strip()
+    secret = os.environ.get("NEXA_SECRET", "")
+
+    if not script_url or not secret:
+        app.logger.error("Google Apps Script email settings are incomplete.")
         return False
 
-    message = EmailMessage()
-    message["Subject"] = subject
-    message["From"] = MAIL_DEFAULT_SENDER
-    message["To"] = recipient
-    message.set_content(body)
-
     try:
-        if MAIL_PORT == 465:
-            with smtplib.SMTP_SSL(MAIL_SERVER, MAIL_PORT, timeout=30) as server:
-                server.login(MAIL_USERNAME, MAIL_PASSWORD)
-                server.send_message(message)
-        else:
-            with smtplib.SMTP(MAIL_SERVER, MAIL_PORT, timeout=30) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(MAIL_USERNAME, MAIL_PASSWORD)
-                server.send_message(message)
+        response = requests.post(
+            script_url,
+            json={
+                "secret": secret,
+                "to": recipient,
+                "subject": subject,
+                "message": body
+            },
+            timeout=30
+        )
+        response.raise_for_status()
+        result = response.json()
 
-        app.logger.info("Email sent successfully through Gmail SMTP.")
-        return True
+        if result.get("success") is True:
+            app.logger.info("Email sent successfully through Google Apps Script.")
+            return True
+
+        app.logger.error(
+            "Google Apps Script rejected email: %s",
+            result.get("message", "Unknown error")
+        )
+        return False
 
     except Exception:
-        app.logger.exception("Gmail SMTP email delivery failed.")
+        app.logger.exception("Google Apps Script email delivery failed.")
         return False
 
 
