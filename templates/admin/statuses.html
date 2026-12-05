@@ -5,99 +5,575 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Member Posts | Nexa Admin</title>
     <style>
+        :root {
+            --purple: #5631a8;
+            --purple-dark: #40217f;
+            --purple-light: #f2edfc;
+            --ink: #24213a;
+            --muted: #77758a;
+            --border: #eceaf2;
+            --surface: #ffffff;
+            --background: #f7f6fa;
+            --danger: #c03945;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f5f7;
-            color: #222;
             margin: 0;
-            padding: 24px;
+            padding: 30px 20px 60px;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--ink);
         }
-        .container { max-width: 950px; margin: auto; }
-        .back { display: inline-block; margin-bottom: 20px; }
-        .post {
-            background: white;
+
+        .container { max-width: 1180px; margin: auto; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--purple);
+            letter-spacing: -.5px;
+        }
+
+        .brand-mark {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: var(--purple);
             border-radius: 12px;
+            font-size: 20px;
+        }
+
+        .back-link {
+            color: var(--purple);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 11px 16px;
+            border: 1px solid #e4def1;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .back-link:hover { background: var(--purple-light); }
+
+        .intro { margin-bottom: 25px; }
+
+        .eyebrow {
+            color: var(--purple);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(27px, 4vw, 35px);
+            letter-spacing: -1.1px;
+        }
+
+        .intro p {
+            color: var(--muted);
+            margin: 9px 0 0;
+            font-size: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
             padding: 20px;
-            margin-bottom: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            box-shadow: 0 3px 12px rgba(35, 24, 65, .035);
         }
-        .post img, .post video {
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-value {
             display: block;
-            max-width: 100%;
-            max-height: 500px;
-            margin-top: 14px;
-            border-radius: 8px;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin-top: 9px;
         }
-        .meta { color: #777; font-size: 14px; }
+
+        .stat-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--purple-light);
+            color: var(--purple);
+            margin-bottom: 13px;
+            font-size: 17px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 19px;
+        }
+
+        .toolbar h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .toolbar p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search, .filter-select {
+            min-height: 43px;
+            border: 1px solid #e5e2ed;
+            background: white;
+            border-radius: 10px;
+            padding: 0 13px;
+            color: var(--ink);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .search { width: min(280px, 65vw); }
+        .search:focus, .filter-select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(86, 49, 168, .09);
+        }
+
+        .post-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 19px;
+        }
+
+        .post-card {
+            min-width: 0;
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(35, 24, 65, .04);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 19px 14px;
+        }
+
+        .avatar {
+            flex: 0 0 43px;
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: white;
+            background: linear-gradient(135deg, #7953c8, #43227f);
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .member-info { min-width: 0; flex: 1; }
+
+        .member-name {
+            font-size: 14px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .member-email, .post-date {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .type-tag {
+            flex: 0 0 auto;
+            padding: 6px 9px;
+            border-radius: 20px;
+            color: var(--purple);
+            background: var(--purple-light);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .post-content { padding: 0 19px 17px; }
+
         .post-text {
+            min-height: 115px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            border-radius: 12px;
+            background: var(--post-background, #5631a8);
+            color: white;
+            text-align: center;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
-            padding: 18px;
-            border-radius: 8px;
-            background: #f1f1f1;
-            margin-top: 12px;
+            font-size: 18px;
+            line-height: 1.55;
+            font-weight: 600;
         }
-        .caption { margin-top: 12px; }
+
+        .media-frame {
+            overflow: hidden;
+            border-radius: 12px;
+            background: #17151e;
+            text-align: center;
+        }
+
+        .media-frame img, .media-frame video {
+            display: block;
+            width: 100%;
+            max-height: 390px;
+            object-fit: contain;
+            margin: auto;
+        }
+
+        .caption {
+            margin: 13px 0 0;
+            color: #555267;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .engagement {
+            display: flex;
+            align-items: center;
+            gap: 19px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            padding: 14px 19px;
+            color: #666477;
+            font-size: 12px;
+        }
+
+        .engagement strong {
+            color: var(--ink);
+            margin-right: 3px;
+        }
+
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid var(--border);
+            padding: 13px 19px;
+            background: #fdfcff;
+        }
+
+        .post-id {
+            color: #9996a8;
+            font-size: 11px;
+        }
+
         .delete-button {
-            margin-top: 14px;
-            padding: 10px 16px;
             border: 0;
-            border-radius: 7px;
-            background: #b42318;
+            border-radius: 9px;
+            padding: 10px 14px;
             color: white;
+            background: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
         }
-        .delete-button:hover { background: #8f1b13; }
+
+        .delete-button:hover { background: #982c36; }
+
         .empty {
+            grid-column: 1 / -1;
+            padding: 55px 20px;
+            text-align: center;
             background: white;
-            padding: 28px;
-            border-radius: 12px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .empty-icon { font-size: 34px; margin-bottom: 12px; }
+        .empty h3 { margin: 0 0 8px; }
+        .empty p { margin: 0; color: var(--muted); font-size: 14px; }
+
+        .flash {
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            background: #eaf7ef;
+            color: #21683d;
+            font-size: 14px;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 850px) {
+            .post-list { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 520px) {
+            body { padding: 19px 13px 40px; }
+            .topbar { margin-bottom: 25px; }
+            .brand { font-size: 18px; }
+            .back-link { padding: 9px 11px; font-size: 12px; }
+            .stats { gap: 10px; }
+            .stat-card { padding: 15px; }
+            .stat-value { font-size: 25px; }
+            .filters { width: 100%; }
+            .search { width: 100%; flex: 1 1 100%; }
+            .filter-select { flex: 1; }
+            .post-header { padding: 15px 14px 12px; }
+            .post-content { padding: 0 14px 14px; }
+            .engagement, .post-footer { padding-left: 14px; padding-right: 14px; }
+            .type-tag { font-size: 9px; }
         }
     </style>
 </head>
 <body>
 <div class="container">
-    <a class="back" href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a>
-    <h1>Member Posts</h1>
-    <p>Active posts shared by members.</p>
 
-    {% if statuses %}
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">N</span>
+            <span>Nexa Admin</span>
+        </div>
+        <a class="back-link" href="{{ url_for('admin_dashboard') }}">← Dashboard</a>
+    </header>
+
+    <section class="intro">
+        <div class="eyebrow">Content management</div>
+        <h1>Member Posts</h1>
+        <p>Monitor community posts, review engagement and manage inappropriate content.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="stats">
+        <div class="stat-card">
+            <span class="stat-icon">▣</span>
+            <div class="stat-label">Active posts</div>
+            <strong class="stat-value">{{ totals.posts }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">◉</span>
+            <div class="stat-label">Total views</div>
+            <strong class="stat-value">{{ totals.views }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">♥</span>
+            <div class="stat-label">Total likes</div>
+            <strong class="stat-value">{{ totals.likes }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">▤</span>
+            <div class="stat-label">Total comments</div>
+            <strong class="stat-value">{{ totals.comments }}</strong>
+        </div>
+    </section>
+
+    <section class="toolbar">
+        <div>
+            <h2>Community content</h2>
+            <p id="result-count">{{ totals.posts }} active posts</p>
+        </div>
+
+        <div class="filters">
+            <input
+                type="search"
+                id="post-search"
+                class="search"
+                placeholder="Search member or post..."
+                aria-label="Search member or post">
+
+            <select id="type-filter" class="filter-select" aria-label="Filter post type">
+                <option value="all">All types</option>
+                <option value="text">Text</option>
+                <option value="image">Images</option>
+                <option value="video">Videos</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="post-list" id="post-list">
         {% for status, member in statuses %}
-            <article class="post">
-                <h3>{{ member.full_name }}</h3>
-                <p class="meta">
-                    {{ member.email }} ·
-                    {{ status.uploaded_at.strftime('%d %b %Y, %I:%M %p') if status.uploaded_at else '' }}
-                </p>
+            {% set metrics = status_metrics[status.id] %}
+            {% set post_type = status.media_type|lower %}
+            {% set searchable = ((member.full_name or '') ~ ' ' ~ (member.email or '') ~ ' ' ~ (status.text_content or '') ~ ' ' ~ (status.caption or ''))|lower %}
 
-                {% if status.media_type == 'text' %}
-                    <div class="post-text">{{ status.text_content }}</div>
-                {% elif status.media_type == 'image' and status.filename %}
-                    <img
-                        src="{{ url_for('admin_status_media', status_id=status.id) }}"
-                        alt="Member status image">
-                {% elif status.media_type == 'video' and status.filename %}
-                    <video controls>
-                        <source src="{{ url_for('admin_status_media', status_id=status.id) }}">
-                        Your browser does not support video playback.
-                    </video>
-                {% endif %}
+            <article
+                class="post-card"
+                data-type="{{ post_type }}"
+                data-search="{{ searchable|e }}"
+            >
+                <header class="post-header">
+                    <div class="avatar">
+                        {{ (member.full_name or 'M')[0]|upper }}
+                    </div>
 
-                {% if status.caption %}
-                    <p class="caption">{{ status.caption }}</p>
-                {% endif %}
+                    <div class="member-info">
+                        <div class="member-name">{{ member.full_name or 'Nexa Member' }}</div>
+                        <div class="member-email">{{ member.email }}</div>
+                        <div class="post-date">
+                            {{ status.uploaded_at.strftime('%d %b %Y · %I:%M %p') if status.uploaded_at else 'Date unavailable' }}
+                        </div>
+                    </div>
 
-                <form method="POST"
-                      action="{{ url_for('admin_delete_status', status_id=status.id) }}"
-                      onsubmit="return confirm('Delete this member status permanently?');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="delete-button">Delete Status</button>
-                </form>
+                    <span class="type-tag">{{ post_type }}</span>
+                </header>
+
+                <div class="post-content">
+                    {% if post_type == 'text' %}
+                        <div
+                            class="post-text"
+                            style="--post-background: {{ status.background_color or '#5631a8' }};"
+                        >{{ status.text_content or '' }}</div>
+
+                    {% elif post_type == 'image' and status.filename %}
+                        <div class="media-frame">
+                            <img
+                                src="{{ url_for('admin_status_media', status_id=status.id) }}"
+                                alt="Member post image"
+                                loading="lazy">
+                        </div>
+
+                    {% elif post_type == 'video' and status.filename %}
+                        <div class="media-frame">
+                            <video controls preload="metadata">
+                                <source src="{{ url_for('admin_status_media', status_id=status.id) }}">
+                                Your browser does not support video playback.
+                            </video>
+                        </div>
+                    {% else %}
+                        <div class="post-text" style="--post-background: #77758a;">
+                            Post content unavailable
+                        </div>
+                    {% endif %}
+
+                    {% if status.caption %}
+                        <p class="caption">{{ status.caption }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="engagement">
+                    <span>◉ <strong>{{ metrics.views }}</strong> views</span>
+                    <span>♥ <strong>{{ metrics.likes }}</strong> likes</span>
+                    <span>▤ <strong>{{ metrics.comments }}</strong> comments</span>
+                </div>
+
+                <footer class="post-footer">
+                    <span class="post-id">Post #{{ status.id }}</span>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin_delete_status', status_id=status.id) }}"
+                        onsubmit="return confirm('Permanently delete this member post? This action cannot be undone.');"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="delete-button">Delete post</button>
+                    </form>
+                </footer>
             </article>
         {% endfor %}
-    {% else %}
-        <div class="empty">There are currently no active member posts.</div>
-    {% endif %}
+
+        <div class="empty {% if statuses %}hidden{% endif %}" id="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3 id="empty-title">No active posts yet</h3>
+            <p id="empty-message">Member posts will appear here when they are shared.</p>
+        </div>
+    </section>
 </div>
+
+<script>
+    const searchInput = document.getElementById("post-search");
+    const typeFilter = document.getElementById("type-filter");
+    const cards = Array.from(document.querySelectorAll(".post-card"));
+    const emptyState = document.getElementById("empty-state");
+    const emptyTitle = document.getElementById("empty-title");
+    const emptyMessage = document.getElementById("empty-message");
+    const resultCount = document.getElementById("result-count");
+
+    function filterPosts() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedType = typeFilter.value;
+        let visible = 0;
+
+        cards.forEach(card => {
+            const matchesSearch = card.dataset.search.includes(query);
+            const matchesType =
+                selectedType === "all" || card.dataset.type === selectedType;
+            const show = matchesSearch && matchesType;
+
+            card.classList.toggle("hidden", !show);
+
+            if (show) visible++;
+        });
+
+        resultCount.textContent =
+            visible + (visible === 1 ? " post shown" : " posts shown");
+
+        emptyState.classList.toggle("hidden", visible !== 0);
+
+        if (cards.length === 0) {
+            emptyTitle.textContent = "No active posts yet";
+            emptyMessage.textContent =
+                "Member posts will appear here when they are shared.";
+        } else {
+            emptyTitle.textContent = "No matching posts";
+            emptyMessage.textContent =
+                "Try another search term or change the post type filter.";
+        }
+    }
+
+    searchInput.addEventListener("input", filterPosts);
+    typeFilter.addEventListener("change", filterPosts);
+</script>
 </body>
 </html>

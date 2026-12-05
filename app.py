@@ -2065,9 +2065,44 @@ def admin_statuses():
         .all()
     )
 
+    status_ids = [status.id for status, member in statuses]
+
+    def interaction_counts(model):
+        if not status_ids:
+            return {}
+        rows = (
+            db.session.query(model.status_id, db.func.count(model.id))
+            .filter(model.status_id.in_(status_ids))
+            .group_by(model.status_id)
+            .all()
+        )
+        return dict(rows)
+
+    views = interaction_counts(StatusView)
+    likes = interaction_counts(StatusLike)
+    comments = interaction_counts(StatusComment)
+
+    status_metrics = {
+        status.id: {
+            "views": views.get(status.id, 0),
+            "likes": likes.get(status.id, 0),
+            "comments": comments.get(status.id, 0),
+        }
+        for status, member in statuses
+    }
+
+    totals = {
+        "posts": len(statuses),
+        "views": sum(views.values()),
+        "likes": sum(likes.values()),
+        "comments": sum(comments.values()),
+    }
+
     return render_template(
         "admin/statuses.html",
-        statuses=statuses
+        statuses=statuses,
+        status_metrics=status_metrics,
+        totals=totals
     )
 
 
