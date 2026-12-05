@@ -13,7 +13,8 @@ from email.message import EmailMessage
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 from dotenv import load_dotenv
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, timezone
+from zoneinfo import ZoneInfo
 from functools import wraps
 
 from flask import (
@@ -53,6 +54,22 @@ if CLOUDINARY_ENABLED:
     )
 
 app = Flask(__name__)
+
+
+NIGERIA_TIMEZONE = ZoneInfo("Africa/Lagos")
+
+
+@app.template_filter("nigeria_time")
+def nigeria_time(value):
+    if value is None:
+        return "Date unavailable"
+
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(NIGERIA_TIMEZONE).strftime(
+        "%d %b %Y · %I:%M %p"
+    )
 
 app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY", "development-key-change-before-deployment"

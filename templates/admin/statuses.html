@@ -462,7 +462,7 @@
                         <div class="member-name">{{ member.full_name or 'Nexa Member' }}</div>
                         <div class="member-email">{{ member.email }}</div>
                         <div class="post-date">
-                            {{ status.uploaded_at.strftime('%d %b %Y · %I:%M %p') if status.uploaded_at else 'Date unavailable' }}
+                            {{ status.uploaded_at|nigeria_time }}
                         </div>
                     </div>
 
