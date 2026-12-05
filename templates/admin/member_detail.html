@@ -99,7 +99,7 @@
 
     <section class="card profile">
         {% if member.profile_photo %}
-            <img src="{{ url_for('static', filename='uploads/' ~ member.profile_photo) }}"
+            <img src="{{ profile_photo_url(member.profile_photo) }}"
                  alt="Member profile photo">
         {% else %}
             <div class="stat">No profile photo</div>

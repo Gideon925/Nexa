@@ -81,7 +81,7 @@ a {
             {% if member.profile_photo %}
             <img
                 class="photo"
-                src="{{ url_for('static', filename='uploads/' + member.profile_photo) }}"
+                src="{{ profile_photo_url(member.profile_photo) }}"
                 alt="Profile photo">
             {% else %}
             <div class="photo" style="display:inline-flex;align-items:center;justify-content:center;">

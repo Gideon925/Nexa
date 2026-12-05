@@ -896,7 +896,7 @@ main {
                                     <div class="avatar-inner">
                                         {% if user.profile_photo %}
                                             <img
-                                                src="{{ url_for('static', filename='uploads/' ~ user.profile_photo) }}"
+                                                src="{{ profile_photo_url(user.profile_photo) }}"
                                                 alt="Your profile picture"
                                             >
                                         {% else %}
@@ -926,7 +926,7 @@ main {
                                     <div class="avatar-inner">
                                         {% if group.member.profile_photo %}
                                             <img
-                                                src="{{ url_for('static', filename='uploads/' ~ group.member.profile_photo) }}"
+                                                src="{{ profile_photo_url(group.member.profile_photo) }}"
                                                 alt="{{ group.member.full_name }}"
                                             >
                                         {% else %}
@@ -1114,7 +1114,7 @@ const statusGroups = [
         name: {{ group.member.full_name|tojson }},
         isMine: {{ (group.member.id == user.id)|tojson }},
         photo: {% if group.member.profile_photo %}
-            {{ url_for('static', filename='uploads/' ~ group.member.profile_photo)|tojson }}
+            {{ profile_photo_url(group.member.profile_photo)|tojson }}
         {% else %}
             ""
         {% endif %},
@@ -1163,7 +1163,7 @@ let activeStatus = 0;
 let progressTimer = null;
 let startedAt = 0;
 let elapsedBeforePause = 0;
-let totalDuration = 5000;
+let totalDuration = 25000;
 let paused = false;
 let currentMedia = null;
 
@@ -1403,7 +1403,7 @@ function showStatus() {
             document.getElementById("previousStatus")
         );
 
-        totalDuration = 7000;
+        totalDuration = 25000;
         startProgress(activeFill);
 
     } else if (status.type === "image") {
@@ -1411,7 +1411,7 @@ function showStatus() {
         currentMedia.src = status.url;
         currentMedia.alt = "Nexa Status picture";
 
-        totalDuration = 5000;
+        totalDuration = 25000;
         startProgress(activeFill);
 
     } else {
@@ -1425,7 +1425,7 @@ function showStatus() {
         currentMedia.addEventListener("loadedmetadata", () => {
             totalDuration = Math.min(
                 currentMedia.duration * 1000,
-                12000
+                25000
             );
         }, { once: true });
 

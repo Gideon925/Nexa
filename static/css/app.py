@@ -1,7 +1,3 @@
-
-cd ~/Documents/AdultConnect
-
-cat > app.py <<'PY'
 import os
 from datetime import datetime, timedelta, date
 
@@ -207,4 +203,3 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(debug=True)
-PY

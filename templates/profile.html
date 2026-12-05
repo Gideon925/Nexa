@@ -528,7 +528,7 @@ button:hover {
             <div class="photo-area">
                 {% if user.profile_photo %}
                     <img class="photo"
-                    src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}"
+                    src="{{ profile_photo_url(user.profile_photo) }}"
                     alt="Your profile photo">
                 {% else %}
                     <div class="photo photo-placeholder">No Photo</div>

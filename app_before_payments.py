@@ -327,8 +327,7 @@ with app.app_context():
             "connection_preference": "ALTER TABLE user ADD COLUMN connection_preference VARCHAR(50) DEFAULT ''",
             "profile_photo": "ALTER TABLE user ADD COLUMN profile_photo VARCHAR(255) DEFAULT ''"
         }
-
-        for column, sql in migrations.items():
+               for column, sql in migrations.items():
             if column not in columns:
                 connection.execute(text(sql))
 

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Member Posts | Nexa Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            color: #222;
+            margin: 0;
+            padding: 24px;
+        }
+        .container { max-width: 950px; margin: auto; }
+        .back { display: inline-block; margin-bottom: 20px; }
+        .post {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+        .post img, .post video {
+            display: block;
+            max-width: 100%;
+            max-height: 500px;
+            margin-top: 14px;
+            border-radius: 8px;
+        }
+        .meta { color: #777; font-size: 14px; }
+        .post-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            padding: 18px;
+            border-radius: 8px;
+            background: #f1f1f1;
+            margin-top: 12px;
+        }
+        .caption { margin-top: 12px; }
+        .delete-button {
+            margin-top: 14px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 7px;
+            background: #b42318;
+            color: white;
+            cursor: pointer;
+        }
+        .delete-button:hover { background: #8f1b13; }
+        .empty {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="back" href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a>
+    <h1>Member Posts</h1>
+    <p>Active posts shared by members.</p>
+
+    {% if statuses %}
+        {% for status, member in statuses %}
+            <article class="post">
+                <h3>{{ member.full_name }}</h3>
+                <p class="meta">
+                    {{ member.email }} ·
+                    {{ status.uploaded_at.strftime('%d %b %Y, %I:%M %p') if status.uploaded_at else '' }}
+                </p>
+
+                {% if status.media_type == 'text' %}
+                    <div class="post-text">{{ status.text_content }}</div>
+                {% elif status.media_type == 'image' and status.filename %}
+                    <img
+                        src="{{ url_for('admin_status_media', status_id=status.id) }}"
+                        alt="Member status image">
+                {% elif status.media_type == 'video' and status.filename %}
+                    <video controls>
+                        <source src="{{ url_for('admin_status_media', status_id=status.id) }}">
+                        Your browser does not support video playback.
+                    </video>
+                {% endif %}
+
+                {% if status.caption %}
+                    <p class="caption">{{ status.caption }}</p>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('admin_delete_status', status_id=status.id) }}"
+                      onsubmit="return confirm('Delete this member status permanently?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="delete-button">Delete Status</button>
+                </form>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty">There are currently no active member posts.</div>
+    {% endif %}
+</div>
+</body>
+</html>

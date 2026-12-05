@@ -28,6 +28,8 @@ from werkzeug.utils import secure_filename
 from sqlalchemy import text, and_, or_, inspect as sqlalchemy_inspect
 from sqlalchemy.exc import IntegrityError
 from PIL import Image
+import cloudinary
+import cloudinary.uploader
 
 
 # --------------------------------------------------
@@ -35,6 +37,20 @@ from PIL import Image
 # --------------------------------------------------
 
 load_dotenv()
+
+CLOUDINARY_ENABLED = all([
+    os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    os.environ.get("CLOUDINARY_API_KEY"),
+    os.environ.get("CLOUDINARY_API_SECRET")
+])
+
+if CLOUDINARY_ENABLED:
+    cloudinary.config(
+        cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+        api_key=os.environ["CLOUDINARY_API_KEY"],
+        api_secret=os.environ["CLOUDINARY_API_SECRET"],
+        secure=True
+    )
 
 app = Flask(__name__)
 
@@ -126,12 +142,68 @@ def send_nexa_email(recipient, subject, body):
 UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+
+def store_profile_photo(upload, extension):
+    if CLOUDINARY_ENABLED:
+        upload.stream.seek(0)
+        result = cloudinary.uploader.upload(
+            upload.stream,
+            folder="nexa/profile_photos",
+            public_id=uuid.uuid4().hex,
+            resource_type="image"
+        )
+        return "cloudinary:" + result["public_id"]
+
+    filename = uuid.uuid4().hex + extension
+    upload.stream.seek(0)
+    upload.save(os.path.join(UPLOAD_FOLDER, filename))
+    return filename
+
+
+def delete_profile_photo(reference):
+    if not reference:
+        return
+
+    if reference.startswith("cloudinary:"):
+        if CLOUDINARY_ENABLED:
+            cloudinary.uploader.destroy(
+                reference.split(":", 1)[1],
+                resource_type="image",
+                invalidate=True
+            )
+    elif not reference.startswith(("http://", "https://")):
+        local_path = os.path.join(
+            UPLOAD_FOLDER, os.path.basename(reference)
+        )
+        if os.path.isfile(local_path):
+            os.remove(local_path)
+
+
+def profile_photo_url(reference):
+    if not reference:
+        return ""
+
+    if reference.startswith("cloudinary:"):
+        public_id = reference.split(":", 1)[1]
+        return cloudinary.CloudinaryImage(public_id).build_url(secure=True)
+
+    if reference.startswith(("http://", "https://")):
+        return reference
+
+    return url_for(
+        "static",
+        filename="uploads/" + os.path.basename(reference)
+    )
+
+
+app.jinja_env.globals["profile_photo_url"] = profile_photo_url
+
 # Private storage for temporary Status pictures and videos.
 STATUS_UPLOAD_FOLDER = os.path.join(app.instance_path, "status_uploads")
 os.makedirs(STATUS_UPLOAD_FOLDER, exist_ok=True)
 
 STATUS_MAX_FILE_SIZE = 25 * 1024 * 1024
-STATUS_MAX_VIDEO_DURATION = 12
+STATUS_MAX_VIDEO_DURATION = 25
 # Private storage for voice messages.
 VOICE_UPLOAD_FOLDER = os.path.join(app.instance_path, "voice_uploads")
 os.makedirs(VOICE_UPLOAD_FOLDER, exist_ok=True)
@@ -964,6 +1036,11 @@ def is_profile_complete(user):
     if user.date_of_birth > today or age < 18:
         return False
 
+    if user.profile_photo.startswith(
+        ("cloudinary:", "http://", "https://")
+    ):
+        return True
+
     photo_path = os.path.join(
         UPLOAD_FOLDER, os.path.basename(user.profile_photo)
     )
@@ -1474,13 +1551,12 @@ def register():
             "WEBP": ".webp"
         }
 
-        photo_filename = secure_filename(
-            uuid.uuid4().hex + extensions[image_format]
-        )
-        photo_path = os.path.join(UPLOAD_FOLDER, photo_filename)
+        photo_reference = None
 
         try:
-            photo_file.save(photo_path)
+            photo_reference = store_profile_photo(
+                photo_file, extensions[image_format]
+            )
 
             user = User(
                 full_name=full_name,
@@ -1492,7 +1568,7 @@ def register():
                 bio=bio,
                 interests=interests,
                 connection_preference=connection_preference,
-                profile_photo=photo_filename,
+                profile_photo=photo_reference,
                 contact_sharing_enabled=False,
                 email_verified=False,
                 is_approved=False,
@@ -1507,8 +1583,10 @@ def register():
         except Exception:
             db.session.rollback()
 
-            if os.path.exists(photo_path):
-                os.remove(photo_path)
+            try:
+                delete_profile_photo(photo_reference)
+            except Exception:
+                app.logger.exception("Could not clean up an unsuccessful profile photo upload.")
 
             app.logger.exception("Could not create the new Nexa account.")
             flash("We could not create your account. Please try again.", "error")
@@ -1974,6 +2052,72 @@ def admin_dashboard():
         active_statuses=active_statuses,
         latest_members=latest_members
     )
+
+
+@app.route("/admin/statuses")
+@admin_login_required
+def admin_statuses():
+    statuses = (
+        db.session.query(Status, User)
+        .join(User, Status.user_id == User.id)
+        .filter(Status.expires_at > datetime.utcnow())
+        .order_by(Status.uploaded_at.desc())
+        .all()
+    )
+
+    return render_template(
+        "admin/statuses.html",
+        statuses=statuses
+    )
+
+
+@app.route("/admin/statuses/<int:status_id>/media")
+@admin_login_required
+def admin_status_media(status_id):
+    status = db.session.get(Status, status_id)
+
+    if status is None or status.expires_at <= datetime.utcnow():
+        abort(404)
+
+    if status.media_type not in {"image", "video"} or not status.filename:
+        abort(404)
+
+    filename = os.path.basename(status.filename)
+
+    return send_from_directory(
+        STATUS_UPLOAD_FOLDER,
+        filename,
+        as_attachment=False,
+        conditional=True
+    )
+
+
+@app.route("/admin/statuses/<int:status_id>/delete", methods=["POST"])
+@admin_login_required
+def admin_delete_status(status_id):
+    status = db.session.get(Status, status_id)
+    if status is None:
+        abort(404)
+
+    file_path = None
+    if status.filename:
+        filename = os.path.basename(status.filename)
+        file_path = os.path.join(STATUS_UPLOAD_FOLDER, filename)
+
+    delete_status_interactions(status.id)
+    db.session.delete(status)
+    db.session.commit()
+
+    if file_path and os.path.isfile(file_path):
+        try:
+            os.remove(file_path)
+        except OSError:
+            app.logger.exception(
+                "Could not remove deleted status media file."
+            )
+
+    flash("Member status deleted successfully.", "success")
+    return redirect(url_for("admin_statuses"))
 
 
 # --------------------------------------------------
@@ -3372,7 +3516,7 @@ def upload_status():
 
                 if duration > STATUS_MAX_VIDEO_DURATION:
                     raise ValueError(
-                        "Videos must not exceed 12 seconds."
+                        "Videos must not exceed 25 seconds."
                     )
 
                 final_extension = extension
@@ -3875,6 +4019,7 @@ def profile():
         )
 
         photo = request.files.get("profile_photo")
+        old_photo_to_delete = None
 
         if photo and photo.filename:
             try:
@@ -3896,27 +4041,10 @@ def profile():
                     "WEBP": ".webp"
                 }[image.format]
 
-                filename = secure_filename(
-                    str(uuid.uuid4()) + extension
+                old_photo_to_delete = user.profile_photo
+                user.profile_photo = store_profile_photo(
+                    photo, extension
                 )
-
-                photo.stream.seek(0)
-
-                photo.save(
-                    os.path.join(UPLOAD_FOLDER, filename)
-                )
-
-                old_photo = user.profile_photo
-                user.profile_photo = filename
-
-                if old_photo:
-                    old_path = os.path.join(
-                        UPLOAD_FOLDER,
-                        old_photo
-                    )
-
-                    if os.path.isfile(old_path):
-                        os.remove(old_path)
 
             except Exception:
                 db.session.rollback()
@@ -3938,6 +4066,12 @@ def profile():
             return redirect(url_for("profile"))
 
         db.session.commit()
+
+        if old_photo_to_delete and old_photo_to_delete != user.profile_photo:
+            try:
+                delete_profile_photo(old_photo_to_delete)
+            except Exception:
+                app.logger.exception("Could not delete the previous profile photo.")
 
         changed_profile_fields = [
             field_name
